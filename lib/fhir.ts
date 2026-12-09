@@ -1,4 +1,5 @@
 import { APP } from "@/config/app";
+import { itemLabel } from "./item-label";
 import { describeScheduleEn, dosesPerDay } from "./dosage";
 import { compositionLabel, localRegistry, type DrugRegistry } from "./registry";
 import type { DoseSchedule, ReconciledItem } from "./types";
@@ -87,13 +88,14 @@ export function buildPrescriptionBundle(
   const practitionerId = uuid(`practitioner|${seed}`);
 
   const medicationRequests = input.items
-    .filter((i) => i.drugId)
+    .filter((i) => itemLabel(i, registry).name)
     .map((item, idx) => {
-      const drug = registry.get(item.drugId)!;
+      const drug = registry.get(item.drugId);
+      const label = itemLabel(item, registry);
       const s = item.schedule;
       const perDay = dosesPerDay(s);
       const id = uuid(`medreq|${seed}|${idx}`);
-      const unit = drug.doseUnit;
+      const unit = label.unit ?? "dose";
       const repeat: Json = {};
       if (!s.asNeeded) {
         repeat.frequency = perDay || undefined;
@@ -111,10 +113,10 @@ export function buildPrescriptionBundle(
       const notes: Json[] = [];
       if (item.dispensed) {
         notes.push({
-          text: `Dispensed per pharmacy bill: ${item.billedQty ?? "?"} ${unit}(s) of ${drug.brand}.`,
+          text: `Dispensed per pharmacy bill: ${item.billedQty ?? "?"} ${unit}(s) of ${label.name}.`,
         });
       }
-      if (item.prescribed && item.prescribed.drugId && item.prescribed.drugId !== drug.id) {
+      if (drug && item.prescribed && item.prescribed.drugId && item.prescribed.drugId !== drug.id) {
         const p = registry.get(item.prescribed.drugId);
         if (p) notes.push({ text: `Prescribed as ${p.brand}; substituted with ${drug.brand}.` });
       }
@@ -129,7 +131,9 @@ export function buildPrescriptionBundle(
         intent: "order",
         medicationCodeableConcept: {
           // TODO(ABDM): add coding from the National Drug Registry / SNOMED CT India extension.
-          text: `${drug.brand} (${compositionLabel(drug)}) ${drug.form}`,
+          text: drug
+            ? `${drug.brand} (${compositionLabel(drug)}) ${drug.form}`
+            : `${label.name} (not in local drug registry; as printed on the bill)`,
         },
         subject: { reference: `urn:uuid:${patientId}`, display: "Patient (pseudonymised)" },
         authoredOn: now,
@@ -147,7 +151,7 @@ export function buildPrescriptionBundle(
                     denominator: { value: 1, unit: "day", system: UCUM, code: "d" },
                   }
                 : undefined,
-            route: { text: drug.form === "inhaler" ? "Inhalation" : "Oral" },
+            route: { text: drug?.form === "inhaler" || label.unit === "puff" ? "Inhalation" : "Oral" },
             doseAndRate: [
               {
                 doseQuantity: {

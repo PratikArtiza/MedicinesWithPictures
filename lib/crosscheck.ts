@@ -1,4 +1,5 @@
-import { bestMatch } from "./fuzzy";
+import { bestMatch, MATCH_PROBABLE, similarity } from "./fuzzy";
+import { cleanBillName } from "./item-label";
 import {
   dosesPerDay,
   EMPTY_SCHEDULE,
@@ -97,6 +98,23 @@ function relationFlag(prescribed: DrugRecord, dispensed: DrugRecord): Flag | nul
   }
 }
 
+/** Accept an AI pairing hint only when it cannot join two different medicines. */
+function hintIsCompatible(
+  brandRead: string,
+  prescribed: DrugRecord | null | undefined,
+  hinted: BillLine,
+  registry: DrugRegistry,
+): boolean {
+  const billed = registry.get(hinted.drugId);
+  // Prescription unreadable: rely on the bill (the item is flagged UNMATCHED_NAME for confirmation).
+  if (!prescribed) return true;
+  // Both known: compatible pairs were already found above, so this hint points elsewhere.
+  if (billed) return compareDrugs(prescribed, billed) !== "different";
+  // Prescription known, bill line unrecognised: the names themselves must agree.
+  const billName = cleanBillName(hinted.raw).name;
+  return Math.max(similarity(billName, prescribed.brand), similarity(billName, brandRead)) >= MATCH_PROBABLE;
+}
+
 export function reconcile(
   bill: BillLine[],
   rx: RxReadResult,
@@ -127,8 +145,14 @@ export function reconcile(
         .sort((x, y) => x.r - y.r)[0]?.b;
     }
     if (!billLine && read.matchedBillIndex != null) {
-      const hinted = bill[read.matchedBillIndex];
-      if (hinted && !pairedBill.has(hinted.index)) billLine = hinted;
+      // The reader's "this is bill line N" hint is only a hint. Never let it pair
+      // two different medicines (e.g. a stale or wrong hint pairing Atorva with
+      // an unrecognised antidepressant line): the sheet would then show the
+      // wrong medicine and drop the one the patient actually holds.
+      const hinted = bill.find((b) => b.index === read.matchedBillIndex);
+      if (hinted && !pairedBill.has(hinted.index) && hintIsCompatible(read.brandRead, prescribed, hinted, registry)) {
+        billLine = hinted;
+      }
     }
     if (billLine) pairedBill.add(billLine.index);
 

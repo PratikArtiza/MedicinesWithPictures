@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { prepareImage } from "@/lib/client/image";
 import { PATTERN_OPTIONS, patternString } from "@/lib/dosage";
 import { buildPrescriptionBundle } from "@/lib/fhir";
+import { itemLabel } from "@/lib/item-label";
 import { redactText } from "@/lib/redaction";
 import { localRegistry } from "@/lib/registry";
 import type { DoseSchedule, FoodRelation, ReconciledItem, RxReadResult } from "@/lib/types";
@@ -40,7 +41,6 @@ function ItemCheck({
   onRemove: () => void;
   hasPhoto: boolean;
 }) {
-  const drug = localRegistry.get(item.drugId);
   const s = item.schedule;
   const current = s.asNeeded ? "SOS" : patternString(s);
   const known = PATTERN_OPTIONS.includes(current as never) || current === "SOS";
@@ -51,7 +51,7 @@ function ItemCheck({
     <div className={cx("rounded-xl border-l-4 bg-white p-3 ring-1 ring-slate-200", SEVERITY_STYLE[item.status].border)}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate font-bold text-slate-900">{drug?.brand ?? item.dispensed?.raw ?? item.prescribed?.brandRead}</p>
+          <p className="truncate font-bold text-slate-900">{itemLabel(item).name}</p>
           <p className="text-xs text-slate-500">
             {item.billedQty != null ? `Billed ${item.billedQty}` : "Not on bill"}
             {item.expectedQty != null ? ` · course needs ${item.expectedQty}` : ""}
@@ -207,7 +207,7 @@ export function CheckPanel({
   const match = drugs.find((d) => d.brand.toLowerCase() === query.trim().toLowerCase());
   const pending = items.filter((i) => i.needsConfirmation && !i.confirmed).length;
   const fhir = useMemo(
-    () => (details ? JSON.stringify(buildPrescriptionBundle({ items: items.filter((i) => i.drugId), advice: read?.advice ?? null }), null, 2) : ""),
+    () => (details ? JSON.stringify(buildPrescriptionBundle({ items, advice: read?.advice ?? null }), null, 2) : ""),
     [details, items, read],
   );
 

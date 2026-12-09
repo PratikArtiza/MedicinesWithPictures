@@ -29,9 +29,11 @@ Every drug record carries `"verified": false`, and the patient guide always show
    - duplicate paracetamol
 3. **AI output is untrusted input.** It is validated against a strict schema (`lib/ai/schema.ts`), and anything malformed falls back to manual entry. AI can't invent a medicine that isn't on the bill without being flagged *NOT_BILLED*.
 4. **Uncertainty is surfaced, never hidden.** Reads with confidence below 0.75, disagreements between two models, unmatched names and short supply all need a human confirmation before the guide is generated.
-5. **Antibiotic short supply is a red alert**, because an incomplete course is a public-health risk (antimicrobial resistance).
+5. **Antibiotic short supply is a red alert**, because the patient will run out before the end of the course the doctor prescribed, often without realising it.
 6. **Strength matters in fuzzy matching.** A name that matches but has a different strength (`DOLO 500` vs `DOLO 650`) is penalised, so it can't silently match.
 7. **Critical instructions are structured, not free-text translations.** The timeline is composed from structured fields and short reviewed phrases.
+8. **No medicine is ever dropped from the sheet.** A medicine that isn't in the registry still appears with its printed name, its dose, a "no picture" placeholder and an "ask your pharmacist what this is for" note, and it is included in the FHIR record. A medicine with no dose set says so in plain words instead of showing a blank.
+9. **AI pairing hints can't join two different medicines.** A reader's "this is bill line N" hint is accepted only when the two names or ingredients agree. If it isn't accepted, both medicines stay on the sheet and both are flagged (*NOT_BILLED* / *NOT_PRESCRIBED*). Hints are discarded when the bill text is edited and re-read.
 
 ## 3. How to add or change a medicine
 

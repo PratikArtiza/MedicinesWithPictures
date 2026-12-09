@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseBillText } from "@/lib/bill-parser";
-import { reconcile, finalizeItems } from "@/lib/crosscheck";
+import { reconcile, reconcileBillOnly, finalizeItems } from "@/lib/crosscheck";
+import { buildPrescriptionBundle } from "@/lib/fhir";
+import { cleanBillName, itemLabel } from "@/lib/item-label";
 import {
   expectedQuantity,
   parseDurationDays,
@@ -281,5 +283,52 @@ describe("DPDP redaction", () => {
 
   it("does not treat 'DRUG CODE' as a doctor name", () => {
     expect(redactText("SN DRUG CODE / ITEM").findings).toHaveLength(0);
+  });
+});
+
+// ------------------------------------------------------------ unknown medicines
+
+describe("medicines not in the registry", () => {
+  it("cleans a raw bill row into a readable name and unit", () => {
+    expect(cleanBillName("2  NEXITO 10 TAB  AB1234 09/27  10  9.00  90.00")).toEqual({ name: "Nexito 10", unit: "tablet" });
+    expect(cleanBillName("1 ROSUVAS 10MG TAB 15 12.00 180.00")).toEqual({ name: "Rosuvas 10mg", unit: "tablet" });
+    expect(cleanBillName("3 ASCORIL LS SYP 1 118.00 118.00")).toEqual({ name: "Ascoril LS", unit: "ml" });
+    expect(cleanBillName("4 [1500] RABEPRAZOLE 20MG CAP 10 1.10 11.00").unit).toBe("capsule");
+  });
+
+  it("keeps every billed medicine, including unknown ones, with a name for the sheet and FHIR", () => {
+    const text = "SHREE MEDICALS\nSr Item Qty Rate Amount\n1 ROSUVAS 10MG TAB 15 12.00 180.00\n2 TELMA 40 TAB 30 8.00 240.00\n3 NEXITO 10 TAB 10 9.00 90.00";
+    const bill = parseBillText(text, localRegistry);
+    const { items } = reconcileBillOnly(bill.lines);
+    expect(items.map((i) => itemLabel(i).name)).toEqual(["Rosuvas 10mg", "Telma 40", "Nexito 10"]);
+    expect(items[0].flags.map((f) => f.code)).toContain("UNMATCHED_NAME");
+    expect(items[0].needsConfirmation).toBe(true);
+    const bundle = buildPrescriptionBundle({ items }) as { entry: { resource: { resourceType: string; medicationCodeableConcept?: { text: string } } }[] };
+    const meds = bundle.entry.filter((e) => e.resource.resourceType === "MedicationRequest");
+    expect(meds).toHaveLength(3);
+    expect(meds[0].resource.medicationCodeableConcept?.text).toMatch(/Rosuvas 10mg \(not in local drug registry/);
+  });
+});
+
+describe("AI bill-line hints", () => {
+  it("never pairs a prescribed medicine with a different, unrecognised bill line", () => {
+    const text = "SHREE MEDICALS\nSr Item Qty Rate Amount\n1 TELMA 40 TAB 30 8.00 240.00\n2 NEXITO 10 TAB 10 9.00 90.00";
+    const bill = parseBillText(text, localRegistry).lines;
+    const rx: RxReadResult = {
+      provider: "mock",
+      warnings: [],
+      items: [
+        { brandRead: "Telma 40", pattern: "1-0-0", durationDays: 30, matchedBillIndex: 0, confidence: { brand: 0.95, dose: 0.95, duration: 0.95 } },
+        // Wrong hint: Atorva 10 pointed at the Nexito line.
+        { brandRead: "Atorva 10", pattern: "0-0-1", durationDays: 30, matchedBillIndex: 1, confidence: { brand: 0.95, dose: 0.95, duration: 0.95 } },
+      ],
+    };
+    const { items } = reconcile(bill, rx);
+    const atorva = items.find((i) => i.drugId === "atorva-10")!;
+    expect(atorva.dispensed).toBeNull();
+    expect(atorva.flags.map((f) => f.code)).toContain("NOT_BILLED");
+    const nexito = items.find((i) => itemLabel(i).name === "Nexito 10")!;
+    expect(nexito).toBeDefined();
+    expect(nexito.flags.map((f) => f.code)).toContain("NOT_PRESCRIBED");
   });
 });

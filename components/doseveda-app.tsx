@@ -155,7 +155,9 @@ export function DoseVedaApp() {
   function reparse(text: string) {
     setBillText(text);
     const lines = parseBillText(text).lines;
-    const result = read && !read.requiresManualEntry && read.items.length ? reconcile(lines, read) : reconcileBillOnly(lines);
+    // The reader's bill-line hints refer to the old bill text, so drop them before re-pairing.
+    const fresh = read ? { ...read, items: read.items.map((i) => ({ ...i, matchedBillIndex: null })) } : null;
+    const result = fresh && !fresh.requiresManualEntry && fresh.items.length ? reconcile(lines, fresh) : reconcileBillOnly(lines);
     setItems(result.items);
   }
 

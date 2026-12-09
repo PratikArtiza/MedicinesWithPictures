@@ -1,10 +1,11 @@
 "use client";
 
-import { BedDouble, IndianRupee, Moon, ShieldAlert, Sun, Sunrise, Utensils } from "lucide-react";
+import { BedDouble, CircleHelp, IndianRupee, Moon, Pill, ShieldAlert, Sun, Sunrise, Utensils } from "lucide-react";
 import { APP } from "@/config/app";
 import { t } from "@/lib/i18n";
+import { itemLabel } from "@/lib/item-label";
 import { compositionLabel, localRegistry } from "@/lib/registry";
-import type { DoseSchedule, DrugRecord, LangCode, ReconciledItem } from "@/lib/types";
+import type { DoseSchedule, DoseUnit, LangCode, ReconciledItem } from "@/lib/types";
 import { PillVisual } from "./pill-visual";
 import { cx } from "./ui";
 import { usePillPhoto } from "./use-pill-photos";
@@ -33,8 +34,8 @@ function foodLabel(lang: LangCode, s: DoseSchedule): string | null {
 
 const fmt = (n: number) => (n === 0.5 ? "½" : String(n));
 
-function DoseStrip({ schedule, drug, lang }: { schedule: DoseSchedule; drug: DrugRecord; lang: LangCode }) {
-  const unit = t(lang, `unit_${drug.doseUnit}` as "unit_tablet");
+function DoseStrip({ schedule, doseUnit, lang }: { schedule: DoseSchedule; doseUnit: DoseUnit | null; lang: LangCode }) {
+  const unit = t(lang, doseUnit ? (`unit_${doseUnit}` as "unit_tablet") : "unit_dose");
   const food = foodLabel(lang, schedule);
   const duration = schedule.durationDays ? t(lang, "forDays", { n: schedule.durationDays }) : t(lang, "untilAdvised");
 
@@ -47,7 +48,7 @@ function DoseStrip({ schedule, drug, lang }: { schedule: DoseSchedule; drug: Dru
     );
   }
   if (!schedule.morning && !schedule.afternoon && !schedule.night) {
-    return <p className="rounded-lg bg-slate-100 px-3 py-2 text-[0.9em] text-slate-600">—</p>;
+    return <p className="rounded-lg bg-slate-100 px-3 py-2 text-[0.9em] font-semibold text-slate-700">{t(lang, "doseNotSet")}</p>;
   }
   const slots = [
     { n: schedule.morning, Icon: Sunrise, label: t(lang, "morning"), on: "bg-amber-100 text-amber-950 ring-amber-300" },
@@ -97,11 +98,12 @@ function MedicineRow({
   lang: LangCode;
   photo?: string;
 }) {
-  const drug = localRegistry.get(item.drugId)!;
+  const drug = localRegistry.get(item.drugId);
+  const label = itemLabel(item);
   const ownedPhoto = usePillPhoto(item.drugId);
-  const salt = localRegistry.salt(drug.saltId);
+  const salt = drug ? localRegistry.salt(drug.saltId) : undefined;
   const prescribed = localRegistry.get(item.prescribed?.drugId);
-  const substituted = prescribed && prescribed.id !== drug.id;
+  const substituted = drug && prescribed && prescribed.id !== drug.id;
   const short = item.flags.some((f) => f.code === "QTY_SHORT") && item.runsOutOnDay != null;
   const picture = photo ?? ownedPhoto;
 
@@ -110,11 +112,18 @@ function MedicineRow({
       <div className="flex w-36 shrink-0 flex-col items-center justify-center gap-1">
         {picture ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={picture} alt={drug.brand} className="h-24 w-36 rounded-lg object-cover ring-1 ring-slate-300" />
-        ) : (
+          <img src={picture} alt={label.name} className="h-24 w-36 rounded-lg object-cover ring-1 ring-slate-300" />
+        ) : drug ? (
           <>
             <PillVisual drug={drug} size={132} />
             <span className="text-center text-[0.62em] italic leading-tight text-slate-500">{t(lang, "illustrative")}</span>
+          </>
+        ) : (
+          <>
+            <span className="flex h-24 w-36 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-slate-400">
+              <Pill className="h-10 w-10" aria-hidden />
+            </span>
+            <span className="text-center text-[0.62em] italic leading-tight text-slate-500">{t(lang, "noPicture")}</span>
           </>
         )}
       </div>
@@ -122,26 +131,35 @@ function MedicineRow({
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 className="text-[1.2em] font-extrabold leading-tight text-slate-900">
             <span className="mr-2 text-slate-400">{index + 1}.</span>
-            {drug.brand}
+            {label.name}
           </h3>
-          {(drug.schedule === "H" || drug.schedule === "H1") && (
+          {drug && (drug.schedule === "H" || drug.schedule === "H1") && (
             <span className="inline-flex items-center gap-1 text-[0.72em] font-semibold text-red-800">
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden />
               {t(lang, drug.schedule === "H1" ? "scheduleH1" : "scheduleH")}
             </span>
           )}
         </div>
-        <p className="-mt-1 text-[0.8em] text-slate-500">
-          {compositionLabel(drug)}
-          {substituted && (
-            <span className="ml-2 font-semibold text-emerald-800">· {t(lang, "genericSubstitute", { brand: prescribed!.brand })}</span>
-          )}
-        </p>
-        <DoseStrip schedule={item.schedule} drug={drug} lang={lang} />
-        {salt && (
+        {drug && (
+          <p className="-mt-1 text-[0.8em] text-slate-500">
+            {compositionLabel(drug)}
+            {substituted && (
+              <span className="ml-2 font-semibold text-emerald-800">· {t(lang, "genericSubstitute", { brand: prescribed!.brand })}</span>
+            )}
+          </p>
+        )}
+        <DoseStrip schedule={item.schedule} doseUnit={label.unit} lang={lang} />
+        {salt ? (
           <p className="text-[0.92em] leading-snug text-slate-800">
             <b>{t(lang, "whatFor")}:</b> {salt.purpose[lang]} <span className="text-slate-600">· {salt.cautions[lang][0]}</span>
           </p>
+        ) : (
+          !drug && (
+            <p className="flex items-start gap-1.5 rounded-md bg-amber-50 px-3 py-1.5 text-[0.88em] text-amber-950 ring-1 ring-amber-200">
+              <CircleHelp className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              {t(lang, "notInList")}
+            </p>
+          )
         )}
         {short && (
           <p className="rounded-md bg-red-50 px-3 py-1.5 text-[0.85em] font-semibold text-red-800 ring-1 ring-red-200">
@@ -174,7 +192,8 @@ export function MedicineSheet({
   savingsInr: number;
   className?: string;
 }) {
-  const rows = items.filter((i) => i.drugId);
+  // Every medicine stays on the sheet, including ones not in the registry.
+  const rows = items.filter((i) => itemLabel(i).name);
   return (
     <div lang={lang} className={cx("overflow-hidden rounded-xl bg-white text-slate-900 shadow-sm ring-1 ring-slate-300", className)}>
       <header data-pdf-block className="border-b-4 border-brand-700 bg-white px-5 pb-3 pt-4">
