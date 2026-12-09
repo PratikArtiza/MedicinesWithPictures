@@ -1,12 +1,41 @@
 # DoseVeda — know your medicines, every dose, in your language
 
-**DoseVeda** is an open-source prototype that turns a **photo of a doctor's prescription and the pharmacy bill** into a **simple, printable medicine sheet**. The sheet shows a picture of each medicine, when to take it (morning / afternoon / night, before or after food, for how many days) and one or two plain lines about what it is for. It can be **downloaded as a PDF** in English, हिंदी, বাংলা, தமிழ், తెలుగు or मराठी.
+## The problem: the right medicine, taken the wrong way
 
-The intended user is a **pharmacist at the counter** (or a family member at home). Upload the two photos, check anything highlighted, attach a photo of the actual strip if you like, then print or download the sheet and hand it to the patient.
+A patient leaves the clinic with two pieces of paper:
+- a handwritten prescription full of shorthand like `1-0-1`, `BD`, `TDS`, `SOS`, `AC` and `HS`
+- a pharmacy bill listing brand names that often don't match what the doctor wrote
+
+At home, an elderly parent or a tired family member has to work out which tablet is which, when to take it, before or after food, and for how many days. Often they do this without being able to read English. Mistakes here are silent: a missed dose, a double dose, a blood-pressure tablet taken twice or an antibiotic strip that runs out on day 6 of a 7-day course. Nobody notices until the patient gets worse.
+
+This is not a rare edge case:
+
+- **More than a third of patients don't understand their prescription.** In a 2025 study of 380 outpatients and caregivers at a public hospital in Kolkata, **36.8%** had poor overall comprehension of their handwritten prescription. Only **40%** properly understood *how often* to take each medicine.<sup>[1](#references)</sup>
+- **Most patients can't read the prescription's language.** At a Delhi teaching hospital, **75%** of 500 outpatients could not read English, the language most prescriptions are written in.<sup>[2](#references)</sup>
+- **Many prescriptions can't be read by anyone.** Hospital audits in India have found **11–18%** of prescriptions illegible.<sup>[3](#references),[4](#references)</sup> In 2025 the Punjab & Haryana High Court ruled that a **legible prescription is a fundamental right** under Article 21. It ordered doctors to write in capital letters until prescriptions are digital.<sup>[5](#references)</sup> A 2016 Medical Council of India order already required this, yet illegible prescriptions remain common.<sup>[6](#references)</sup>
+- **The elderly are among the most exposed.** WHO reports that **half of all preventable harm in medical care is medication-related**, and a quarter of that harm is severe or life-threatening. Older people taking several medicines are among the most at risk.<sup>[7](#references)</sup> India had about **104 million** people over 60 in the 2011 Census, projected to reach **173 million** by 2026.<sup>[8](#references)</sup>
+- **It is expensive.** WHO estimates that medication errors cost **US$42 billion a year** worldwide, almost 1% of all health spending.<sup>[9](#references)</sup>
+
+The doctor is busy, the pharmacist has a queue, and the patient goes home alone with paper they cannot read.
+
+## What DoseVeda is
+
+**DoseVeda** is an open-source tool that turns a **photo of the prescription and the pharmacy bill** into a **simple, printable medicine sheet** for the patient. For each medicine, the sheet shows:
+- a picture of the medicine
+- when to take it: morning, afternoon or night, before or after food, and for how many days
+- one or two plain lines on what it is for, plus the key caution
+
+The sheet can be **downloaded as a PDF** in English, हिंदी, বাংলা, தமிழ், తెలుగు or मराठी. It is similar to the medicine information sheet (薬剤情報提供書) that pharmacies in Japan commonly hand out.
+
+The intended user is a **pharmacist at the counter**, or a family member at home:
+1. Upload the two photos.
+2. Check anything highlighted, such as a short-billed antibiotic course, a strength mismatch or a look-alike brand.
+3. Optionally, attach a photo of the actual strip.
+4. Print or download the sheet and hand it to the patient.
 
 **▶ Live demo (runs in your browser, no AI, synthetic data): <https://pratikartiza.github.io/MedicinesWithPictures/>**
 
-> ⚠️ **Prototype — not a medical device.** The sample data is synthetic, and drug information is an unverified draft that needs review by a pharmacist. DoseVeda helps people follow their doctor's advice; it never replaces it.
+> ⚠️ **Prototype, not a medical device.** The sample data is synthetic, and the drug information is an unverified draft that a pharmacist needs to review. DoseVeda helps people follow their doctor's advice; it never replaces it.
 
 | 1 · Upload prescription + bill | 2 · Pharmacist check + sheet preview |
 |---|---|
@@ -18,13 +47,13 @@ The intended user is a **pharmacist at the counter** (or a family member at home
 
 ---
 
-## Why this matters
+## Why this approach works
 
-- **Handwriting is the weak link.** Millions of Indian patients get handwritten prescriptions full of shorthand (`1-0-1`, `BD`, `TDS`, `SOS`, `AC`, `PC`, `HS`). This leads to missed doses, double doses and confusion, especially for elderly patients, people with low literacy and people who don't read English.
-- **The bill is already decoded.** A pharmacy GST bill is *printed*. It shows the exact brand, strength, batch and quantity, because the pharmacist has already read the prescription. DoseVeda uses that bill as a **grounding hint**.
-- **Safety gaps are caught at the counter.** Examples: an antibiotic course billed short (14 tablets needed, 10 sold), a strength mismatch, a look-alike brand name, or a thyroid tablet taken together with calcium.
-- **Trust in generics.** For Jan Aushadhi (PMBJP) substitutions, DoseVeda shows salt by salt that the generic contains the same ingredients at the same strength as the prescribed brand, and shows the saving.
-- **Thermal receipts fade.** The structured record (and an ABDM-style FHIR document) outlives the paper.
+- **The bill is already decoded.** A pharmacy GST bill is *printed*. It shows the exact brand, strength, batch and quantity, because the pharmacist has already read the prescription. DoseVeda uses that bill as a **grounding hint** for reading the handwriting.
+- **Safety gaps are caught at the counter.** Examples include an antibiotic course billed short (14 tablets needed, 10 sold), a strength mismatch, a look-alike brand name, or a thyroid tablet taken together with calcium.
+- **Pictures and the patient's own language.** The sheet doesn't rely on reading English or decoding shorthand: each dose is a picture plus a time-of-day strip.
+- **Trust in generics.** For Jan Aushadhi (PMBJP) substitutions, DoseVeda shows, salt by salt, that the generic has the same ingredients at the same strength as the prescribed brand. It also shows the saving.
+- **Thermal receipts fade.** The structured record, and an ABDM-style FHIR document, outlive the paper.
 
 ## How it works
 
@@ -177,6 +206,18 @@ Issues and pull requests are welcome, especially:
 - the ABDM Drug Registry adapter
 
 See [docs/DATA_AND_SAFETY.md](docs/DATA_AND_SAFETY.md) before changing any patient-facing text.
+
+## References
+
+1. Das D, Kotal S, Chatterjee S. *How well do patients understand medication information written in prescriptions? A study from Eastern India.* Indian J Pharmacol 2025;57:83-9. [doi:10.4103/ijp.ijp_359_24](https://doi.org/10.4103/ijp.ijp_359_24) · [summary](https://medicaldialogues.in/medicine/news/handwritten-prescriptions-pose-barrier-to-patient-understanding-indian-study-finds-150068)
+2. Roy V, Tayal V, Kansal A. *Patients' knowledge of prescribed medications and factors affecting it in a tertiary care, public, teaching hospital in New Delhi.* MAMC J Med Sci 2020;6(3):204-10. [doi:10.4103/mamcjms.mamcjms_45_20](https://doi.org/10.4103/mamcjms.mamcjms_45_20)
+3. Prescription-writing audit at a rural tertiary hospital in Western Maharashtra: 17.6% of 500 prescriptions illegible. [PMC3562966](https://pmc.ncbi.nlm.nih.gov/articles/PMC3562966)
+4. Sharma M et al. *Study on prescription audit from a rural tertiary care hospital in North India.* J Pure Appl Microbiol 2021: 23 of 200 prescriptions illegible. [DOAJ](https://doaj.org/article/407fc2dd490d488994425f5361cee723)
+5. Punjab & Haryana High Court, August 2025: legible prescription is part of the right to health under Article 21. [LiveLaw](https://www.livelaw.in/high-court/punjab-and-haryana-high-court/punjab-haryana-high-court-directs-doctors-to-write-in-capitals-till-digitalisation-is-adopted-right-to-legible-medical-prescription-is-fundamental-right-302444) · [Bar & Bench](https://www.barandbench.com/news/doctors-handwriting-ph-high-court-declares-patients-have-fundamental-right-to-legible-medical-prescriptions)
+6. *Indian court orders doctors to fix handwriting*, The Standard, 2025 (on the 2016 MCI order and current practice). [link](https://www.thestandard.com.hk/world/article/313066/Indian-court-orders-doctors-to-fix-handwriting)
+7. WHO, *WHO calls for urgent action by countries for achieving Medication Without Harm*, 16 Sep 2022. [link](https://who.int/news/item/16-09-2022-who-calls-for-urgent-action-by-countries-for-achieving-medication-without-harm)
+8. *Polypharmacy in the elderly: issues and challenges* (India). [PMC8653485](https://pmc.ncbi.nlm.nih.gov/articles/PMC8653485)
+9. WHO, *WHO launches global effort to halve medication-related errors in 5 years*, 29 Mar 2017. [link](https://www.who.int/news-room/detail/29-03-2017-who-launches-global-effort-to-halve-medication-related-errors-in-5-years)
 
 ## License & author
 
