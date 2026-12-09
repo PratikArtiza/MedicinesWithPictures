@@ -1,0 +1,20 @@
+DoseVeda
+Copyright 2026 Pratik Renu <pratikrenu@gmail.com>
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product is an open-source prototype for demonstration purposes. It is NOT
+a medical device and must not be used as a substitute for advice from a
+registered medical practitioner or pharmacist.
+
+Third-party names and data
+- Medicine brand names (e.g. Augmentin, Dolo, Telma, Thyronorm) are trademarks
+  of their respective owners and are used solely to identify products.
+- Jan Aushadhi (PMBJP) drug codes and generic names are taken from the product
+  list published by the Press Information Bureau, Government of India.
+- All pharmacies, doctors, patients, bills and prescriptions in the sample data
+  are fictional and watermarked "SYNTHETIC SAMPLE".
+
+Fonts used only by the sample-image generator (scripts/generate-samples.mjs):
+Kalam, Caveat, Courier Prime and Inter — SIL Open Font License 1.1, installed
+via the @expo-google-fonts npm packages (not redistributed in this repository).

@@ -1,0 +1,49 @@
+{
+  "name": "doseveda",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "generate:samples": "node scripts/generate-samples.mjs",
+    "photos:index": "node scripts/index-pill-photos.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/caveat": "^0.4.2",
+    "@expo-google-fonts/courier-prime": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/kalam": "^0.4.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "description": "DoseVeda — receipt-assisted prescription reader and multilingual patient medicine guide for India (open-source prototype)",
+  "author": "Pratik Renu <pratikrenu@gmail.com>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PratikArtiza/MedicinesWithPictures.git"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}

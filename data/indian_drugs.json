@@ -1,0 +1,717 @@
+{
+  "meta": {
+    "name": "DoseVeda sample Indian drug registry",
+    "version": "0.1.0",
+    "status": "DRAFT — not clinically verified",
+    "disclaimer": "Sample data for a demonstration prototype. Brand-to-salt mappings were compiled from general knowledge; pack sizes, prices, Schedule status, pill appearance and all patient-facing text (including translations) are UNVERIFIED drafts and must be reviewed by a registered pharmacist and native-language reviewers before any real-world use. Jan Aushadhi codes and names are taken from the PMBJP product list annexure published by PIB (list of 2110 generic medicines up to 31.12.2025). Brand names are trademarks of their respective owners and are used only to identify the products.",
+    "sources": [
+      "PMBJP (Jan Aushadhi) product list annexure — Press Information Bureau, Feb 2026 (codes 39, 212, 220, 252, 264, 266, 300, 511, 790, 1221, 34)",
+      "Manufacturer and composition information: general public knowledge, to be verified against the ABDM National Drug Registry"
+    ],
+    "lastReviewed": null
+  },
+  "synonyms": {
+    "amoxycillin": "amoxicillin",
+    "potassium clavulanate": "clavulanic acid",
+    "clavulanate": "clavulanic acid",
+    "thyroxine": "levothyroxine",
+    "thyroxine sodium": "levothyroxine",
+    "levothyroxine sodium": "levothyroxine",
+    "elemental calcium": "calcium",
+    "calcium carbonate": "calcium",
+    "cholecalciferol": "vitamin d3",
+    "acetaminophen": "paracetamol",
+    "acetylsalicylic acid": "aspirin",
+    "guaiphenesin": "guaifenesin",
+    "albuterol": "salbutamol",
+    "metformin hydrochloride": "metformin",
+    "montelukast sodium": "montelukast",
+    "levocetirizine dihydrochloride": "levocetirizine"
+  },
+  "salts": [
+    {
+      "id": "amoxicillin_clavulanate",
+      "displayName": "Amoxicillin + Clavulanic acid",
+      "therapeuticClass": "Antibiotic (penicillin + beta-lactamase inhibitor)",
+      "isAntibiotic": true,
+      "purpose": {
+        "en": "Antibiotic for bacterial infections such as throat, ear, chest, sinus or urine infections.",
+        "hi": "बैक्टीरिया से होने वाले संक्रमण (गला, कान, छाती, साइनस या पेशाब का संक्रमण) के लिए एंटीबायोटिक दवा।",
+        "bn": "ব্যাকটেরিয়াজনিত সংক্রমণের (গলা, কান, বুক, সাইনাস বা প্রস্রাবের সংক্রমণ) জন্য অ্যান্টিবায়োটিক ওষুধ।",
+        "ta": "தொண்டை, காது, மார்பு, சைனஸ் அல்லது சிறுநீர் போன்ற பாக்டீரியா தொற்றுகளுக்கான ஆன்டிபயாட்டிக் மருந்து.",
+        "te": "గొంతు, చెవి, ఛాతీ, సైనస్ లేదా మూత్ర సంక్రమణల వంటి బ్యాక్టీరియా ఇన్ఫెక్షన్లకు యాంటీబయాటిక్ మందు.",
+        "mr": "घसा, कान, छाती, सायनस किंवा लघवीच्या जंतुसंसर्गासारख्या बॅक्टेरियल संसर्गासाठी अँटिबायोटिक औषध."
+      },
+      "cautions": {
+        "en": ["Finish the full course even if you feel better.", "Stop and contact your doctor if you get a rash, swelling or severe diarrhoea. Tell your doctor if you are allergic to penicillin."],
+        "hi": ["बेहतर महसूस होने पर भी दवा का पूरा कोर्स पूरा करें।", "दाने, सूजन या तेज़ दस्त हों तो दवा रोककर डॉक्टर से संपर्क करें। पेनिसिलिन से एलर्जी हो तो डॉक्टर को बताएं।"],
+        "bn": ["ভালো লাগলেও ওষুধের পুরো কোর্স শেষ করুন।", "র‍্যাশ, ফোলা বা তীব্র ডায়রিয়া হলে ওষুধ বন্ধ করে ডাক্তারের সঙ্গে যোগাযোগ করুন। পেনিসিলিনে অ্যালার্জি থাকলে ডাক্তারকে জানান।"],
+        "ta": ["உடல் நலம் தேறினாலும் முழு மருந்துக் காலத்தையும் முடிக்கவும்.", "தடிப்பு, வீக்கம் அல்லது கடுமையான வயிற்றுப்போக்கு ஏற்பட்டால் மருந்தை நிறுத்தி மருத்துவரை அணுகவும். பெனிசிலின் ஒவ்வாமை இருந்தால் மருத்துவரிடம் சொல்லவும்."],
+        "te": ["ఆరోగ్యం మెరుగైనా మందుల కోర్సు పూర్తిగా వాడండి.", "దద్దుర్లు, వాపు లేదా తీవ్రమైన విరేచనాలు వస్తే మందు ఆపి వైద్యుడిని సంప్రదించండి. పెన్సిలిన్ అలర్జీ ఉంటే వైద్యుడికి చెప్పండి."],
+        "mr": ["बरे वाटले तरी औषधाचा पूर्ण कोर्स पूर्ण करा.", "पुरळ, सूज किंवा तीव्र जुलाब झाल्यास औषध थांबवून डॉक्टरांशी संपर्क करा. पेनिसिलिनची ॲलर्जी असल्यास डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "pantoprazole_domperidone",
+      "displayName": "Pantoprazole + Domperidone",
+      "therapeuticClass": "Acid reducer (PPI) + anti-nausea (prokinetic)",
+      "purpose": {
+        "en": "Reduces stomach acid and helps with acidity, heartburn, nausea and bloating.",
+        "hi": "पेट का एसिड कम करती है; एसिडिटी, सीने में जलन, मतली और पेट फूलने में मदद करती है।",
+        "bn": "পাকস্থলীর অ্যাসিড কমায়; অম্বল, বুক জ্বালা, বমি ভাব ও পেট ফাঁপায় সাহায্য করে।",
+        "ta": "வயிற்று அமிலத்தைக் குறைக்கிறது; அசிடிட்டி, நெஞ்செரிச்சல், குமட்டல், வயிறு உப்புசம் ஆகியவற்றுக்கு உதவுகிறது.",
+        "te": "కడుపులో ఆమ్లాన్ని తగ్గిస్తుంది; ఎసిడిటీ, గుండెల్లో మంట, వికారం, కడుపు ఉబ్బరానికి సహాయపడుతుంది.",
+        "mr": "पोटातील आम्ल कमी करते; ॲसिडिटी, छातीत जळजळ, मळमळ आणि पोट फुगणे यात मदत करते."
+      },
+      "cautions": {
+        "en": ["Take on an empty stomach, 30–60 minutes before breakfast.", "Tell your doctor if you have heart rhythm problems or take other heart medicines."],
+        "hi": ["खाली पेट, नाश्ते से 30–60 मिनट पहले लें।", "दिल की धड़कन की समस्या हो या दिल की दूसरी दवाएं लेते हों तो डॉक्टर को बताएं।"],
+        "bn": ["খালি পেটে, সকালের খাবারের ৩০–৬০ মিনিট আগে খান।", "হৃদস্পন্দনের সমস্যা থাকলে বা হৃদরোগের অন্য ওষুধ খেলে ডাক্তারকে জানান।"],
+        "ta": ["வெறும் வயிற்றில், காலை உணவுக்கு 30–60 நிமிடங்கள் முன் எடுத்துக்கொள்ளவும்.", "இதயத் துடிப்பு பிரச்சினை இருந்தாலோ வேறு இதய மருந்துகள் எடுத்தாலோ மருத்துவரிடம் சொல்லவும்."],
+        "te": ["ఖాళీ కడుపుతో, అల్పాహారానికి 30–60 నిమిషాల ముందు తీసుకోండి.", "గుండె లయ సమస్యలు ఉన్నా లేదా ఇతర గుండె మందులు వాడుతున్నా వైద్యుడికి చెప్పండి."],
+        "mr": ["उपाशीपोटी, नाश्त्याच्या 30–60 मिनिटे आधी घ्या.", "हृदयाच्या ठोक्यांचा त्रास असल्यास किंवा हृदयाची इतर औषधे घेत असल्यास डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "paracetamol",
+      "displayName": "Paracetamol",
+      "therapeuticClass": "Fever and pain reliever (analgesic, antipyretic)",
+      "purpose": {
+        "en": "Relieves fever and mild to moderate pain.",
+        "hi": "बुखार और हल्के से मध्यम दर्द में आराम देती है।",
+        "bn": "জ্বর এবং হালকা থেকে মাঝারি ব্যথা কমায়।",
+        "ta": "காய்ச்சல் மற்றும் லேசானது முதல் மிதமான வலியைக் குறைக்கிறது.",
+        "te": "జ్వరం మరియు తేలికపాటి నుండి మధ్యస్థ నొప్పిని తగ్గిస్తుంది.",
+        "mr": "ताप आणि सौम्य ते मध्यम वेदना कमी करते."
+      },
+      "cautions": {
+        "en": ["Do not take more than advised; keep at least 4–6 hours between doses.", "Avoid other medicines that also contain paracetamol, and avoid alcohol."],
+        "hi": ["बताई गई मात्रा से ज़्यादा न लें; दो खुराकों के बीच कम से कम 4–6 घंटे का अंतर रखें।", "पैरासिटामोल वाली दूसरी दवाएं साथ में न लें और शराब से बचें।"],
+        "bn": ["নির্দেশের বেশি খাবেন না; দুই ডোজের মধ্যে অন্তত ৪–৬ ঘণ্টা ব্যবধান রাখুন।", "প্যারাসিটামল আছে এমন অন্য ওষুধ একসঙ্গে খাবেন না এবং মদ্যপান এড়িয়ে চলুন।"],
+        "ta": ["அறிவுறுத்தப்பட்டதை விட அதிகம் எடுக்க வேண்டாம்; இரண்டு டோஸ்களுக்கு இடையே குறைந்தது 4–6 மணி நேர இடைவெளி வைக்கவும்.", "பாராசிட்டமால் உள்ள வேறு மருந்துகளையும் மதுவையும் தவிர்க்கவும்."],
+        "te": ["సూచించిన దానికంటే ఎక్కువ తీసుకోవద్దు; రెండు మోతాదుల మధ్య కనీసం 4–6 గంటల వ్యవధి ఉంచండి.", "పారాసిటమాల్ ఉన్న ఇతర మందులు, మద్యం తీసుకోవద్దు."],
+        "mr": ["सांगितलेल्यापेक्षा जास्त घेऊ नका; दोन डोसमध्ये किमान 4–6 तासांचे अंतर ठेवा.", "पॅरासिटामॉल असलेली इतर औषधे एकत्र घेऊ नका आणि मद्यपान टाळा."]
+      }
+    },
+    {
+      "id": "montelukast_levocetirizine",
+      "displayName": "Montelukast + Levocetirizine",
+      "therapeuticClass": "Anti-allergic (leukotriene antagonist + antihistamine)",
+      "purpose": {
+        "en": "Relieves allergy symptoms such as sneezing, runny nose and itchy eyes, and helps control allergic breathing trouble.",
+        "hi": "छींक, नाक बहना और आंखों में खुजली जैसे एलर्जी के लक्षणों में आराम देती है और एलर्जी से सांस की तकलीफ़ को नियंत्रित करने में मदद करती है।",
+        "bn": "হাঁচি, নাক দিয়ে জল পড়া ও চোখ চুলকানোর মতো অ্যালার্জির উপসর্গ কমায় এবং অ্যালার্জিজনিত শ্বাসকষ্ট নিয়ন্ত্রণে সাহায্য করে।",
+        "ta": "தும்மல், மூக்கு ஒழுகுதல், கண் அரிப்பு போன்ற ஒவ்வாமை அறிகுறிகளைக் குறைத்து, ஒவ்வாமையால் ஏற்படும் மூச்சுத் திணறலைக் கட்டுப்படுத்த உதவுகிறது.",
+        "te": "తుమ్ములు, ముక్కు కారడం, కళ్ల దురద వంటి అలర్జీ లక్షణాలను తగ్గిస్తుంది, అలర్జీ వల్ల వచ్చే శ్వాస ఇబ్బందిని నియంత్రించడంలో సహాయపడుతుంది.",
+        "mr": "शिंका, नाक वाहणे आणि डोळ्यांना खाज यांसारख्या ॲलर्जीच्या लक्षणांपासून आराम देते आणि ॲलर्जीमुळे होणारा श्वासाचा त्रास नियंत्रित करण्यास मदत करते."
+      },
+      "cautions": {
+        "en": ["May cause drowsiness — avoid driving or machinery if sleepy.", "Tell your doctor if you notice mood changes, bad dreams or trouble sleeping."],
+        "hi": ["नींद आ सकती है — नींद आए तो गाड़ी या मशीन न चलाएं।", "मूड में बदलाव, बुरे सपने या नींद की परेशानी हो तो डॉक्टर को बताएं।"],
+        "bn": ["ঘুম ঘুম ভাব হতে পারে — ঘুম পেলে গাড়ি বা যন্ত্র চালাবেন না।", "মেজাজের পরিবর্তন, খারাপ স্বপ্ন বা ঘুমের সমস্যা হলে ডাক্তারকে জানান।"],
+        "ta": ["தூக்கக் கலக்கம் ஏற்படலாம் — தூக்கமாக இருந்தால் வாகனம் அல்லது இயந்திரம் இயக்க வேண்டாம்.", "மனநிலை மாற்றம், கெட்ட கனவுகள் அல்லது தூக்கமின்மை இருந்தால் மருத்துவரிடம் சொல்லவும்."],
+        "te": ["మగత రావచ్చు — నిద్రమత్తుగా ఉంటే వాహనం లేదా యంత్రాలు నడపవద్దు.", "మానసిక స్థితిలో మార్పులు, చెడు కలలు లేదా నిద్రలేమి ఉంటే వైద్యుడికి చెప్పండి."],
+        "mr": ["झोप येऊ शकते — झोप येत असल्यास वाहन किंवा यंत्र चालवू नका.", "मनःस्थितीत बदल, वाईट स्वप्ने किंवा झोपेचा त्रास झाल्यास डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "telmisartan",
+      "displayName": "Telmisartan",
+      "therapeuticClass": "Blood pressure medicine (ARB)",
+      "purpose": {
+        "en": "Lowers high blood pressure and helps protect the heart and kidneys.",
+        "hi": "हाई ब्लड प्रेशर कम करती है और दिल व गुर्दों की रक्षा में मदद करती है।",
+        "bn": "উচ্চ রক্তচাপ কমায় এবং হৃদ্‌যন্ত্র ও কিডনি রক্ষায় সাহায্য করে।",
+        "ta": "உயர் இரத்த அழுத்தத்தைக் குறைத்து இதயம் மற்றும் சிறுநீரகங்களைப் பாதுகாக்க உதவுகிறது.",
+        "te": "అధిక రక్తపోటును తగ్గిస్తుంది, గుండె మరియు మూత్రపిండాలను రక్షించడంలో సహాయపడుతుంది.",
+        "mr": "उच्च रक्तदाब कमी करते आणि हृदय व मूत्रपिंडांचे संरक्षण करण्यास मदत करते."
+      },
+      "cautions": {
+        "en": ["Take at the same time every day; do not stop without asking your doctor.", "Get up slowly if you feel dizzy. Not for use in pregnancy."],
+        "hi": ["रोज़ एक ही समय पर लें; डॉक्टर से पूछे बिना बंद न करें।", "चक्कर आए तो धीरे-धीरे उठें। गर्भावस्था में उपयोग न करें।"],
+        "bn": ["প্রতিদিন একই সময়ে খান; ডাক্তারকে না জিজ্ঞেস করে বন্ধ করবেন না।", "মাথা ঘুরলে ধীরে ধীরে উঠুন। গর্ভাবস্থায় ব্যবহার করবেন না।"],
+        "ta": ["தினமும் ஒரே நேரத்தில் எடுத்துக்கொள்ளவும்; மருத்துவரைக் கேட்காமல் நிறுத்த வேண்டாம்.", "தலைச்சுற்றல் இருந்தால் மெதுவாக எழுந்திருக்கவும். கர்ப்ப காலத்தில் பயன்படுத்தக் கூடாது."],
+        "te": ["ప్రతిరోజూ ఒకే సమయానికి తీసుకోండి; వైద్యుడిని అడగకుండా ఆపవద్దు.", "తల తిరిగితే నెమ్మదిగా లేవండి. గర్భధారణ సమయంలో వాడకూడదు."],
+        "mr": ["दररोज एकाच वेळी घ्या; डॉक्टरांना विचारल्याशिवाय बंद करू नका.", "चक्कर आल्यास हळूहळू उठा. गर्भावस्थेत वापरू नका."]
+      }
+    },
+    {
+      "id": "glimepiride_metformin",
+      "displayName": "Glimepiride + Metformin (SR)",
+      "therapeuticClass": "Diabetes medicine (sulfonylurea + biguanide)",
+      "purpose": {
+        "en": "Controls blood sugar in type 2 diabetes.",
+        "hi": "टाइप 2 डायबिटीज़ में ब्लड शुगर को नियंत्रित करती है।",
+        "bn": "টাইপ ২ ডায়াবেটিসে রক্তে শর্করা নিয়ন্ত্রণ করে।",
+        "ta": "வகை 2 நீரிழிவில் இரத்தச் சர்க்கரையைக் கட்டுப்படுத்துகிறது.",
+        "te": "టైప్ 2 మధుమేహంలో రక్తంలో చక్కెరను నియంత్రిస్తుంది.",
+        "mr": "टाइप 2 मधुमेहात रक्तातील साखर नियंत्रित करते."
+      },
+      "cautions": {
+        "en": ["Take just before or with meals and do not skip meals — sugar can drop too low.", "If you feel shaky, sweaty or confused, take sugar or glucose at once and inform your doctor."],
+        "hi": ["खाने से ठीक पहले या खाने के साथ लें और खाना न छोड़ें — शुगर बहुत कम हो सकती है।", "कंपकंपी, पसीना या घबराहट हो तो तुरंत चीनी या ग्लूकोज़ लें और डॉक्टर को बताएं।"],
+        "bn": ["খাবারের ঠিক আগে বা খাবারের সঙ্গে খান এবং খাবার বাদ দেবেন না — শর্করা খুব কমে যেতে পারে।", "কাঁপুনি, ঘাম বা বিভ্রান্তি হলে তখনই চিনি বা গ্লুকোজ খান এবং ডাক্তারকে জানান।"],
+        "ta": ["உணவுக்கு சற்று முன் அல்லது உணவுடன் எடுத்துக்கொள்ளவும்; உணவைத் தவிர்க்க வேண்டாம் — சர்க்கரை மிகவும் குறையலாம்.", "நடுக்கம், வியர்வை அல்லது குழப்பம் ஏற்பட்டால் உடனே சர்க்கரை அல்லது குளுக்கோஸ் எடுத்து மருத்துவருக்குத் தெரிவிக்கவும்."],
+        "te": ["భోజనానికి కొద్దిసేపు ముందు లేదా భోజనంతో తీసుకోండి; భోజనం మానవద్దు — చక్కెర బాగా తగ్గవచ్చు.", "వణుకు, చెమట లేదా గందరగోళం అనిపిస్తే వెంటనే చక్కెర లేదా గ్లూకోజ్ తీసుకుని వైద్యుడికి తెలియజేయండి."],
+        "mr": ["जेवणाच्या अगदी आधी किंवा जेवणासोबत घ्या आणि जेवण चुकवू नका — साखर खूप कमी होऊ शकते.", "थरथर, घाम किंवा गोंधळल्यासारखे वाटल्यास लगेच साखर किंवा ग्लुकोज घ्या आणि डॉक्टरांना कळवा."]
+      }
+    },
+    {
+      "id": "atorvastatin",
+      "displayName": "Atorvastatin",
+      "therapeuticClass": "Cholesterol-lowering medicine (statin)",
+      "purpose": {
+        "en": "Lowers cholesterol to reduce the risk of heart attack and stroke.",
+        "hi": "कोलेस्ट्रॉल कम करती है जिससे हार्ट अटैक और स्ट्रोक का खतरा घटता है।",
+        "bn": "কোলেস্টেরল কমায়, ফলে হার্ট অ্যাটাক ও স্ট্রোকের ঝুঁকি কমে।",
+        "ta": "கொலஸ்ட்ராலைக் குறைத்து மாரடைப்பு மற்றும் பக்கவாத அபாயத்தைக் குறைக்கிறது.",
+        "te": "కొలెస్ట్రాల్‌ను తగ్గించి గుండెపోటు, పక్షవాతం ప్రమాదాన్ని తగ్గిస్తుంది.",
+        "mr": "कोलेस्टेरॉल कमी करते, त्यामुळे हृदयविकाराचा झटका आणि पक्षाघाताचा धोका कमी होतो."
+      },
+      "cautions": {
+        "en": ["Take regularly, usually at night, as advised.", "Tell your doctor if you have unexplained muscle pain or weakness."],
+        "hi": ["सलाह के अनुसार नियमित रूप से, आमतौर पर रात में लें।", "बिना कारण मांसपेशियों में दर्द या कमज़ोरी हो तो डॉक्टर को बताएं।"],
+        "bn": ["পরামর্শ অনুযায়ী নিয়মিত, সাধারণত রাতে খান।", "অকারণে পেশিতে ব্যথা বা দুর্বলতা হলে ডাক্তারকে জানান।"],
+        "ta": ["அறிவுறுத்தியபடி தவறாமல், பொதுவாக இரவில் எடுத்துக்கொள்ளவும்.", "காரணமில்லாத தசை வலி அல்லது பலவீனம் இருந்தால் மருத்துவரிடம் சொல்லவும்."],
+        "te": ["సూచించిన విధంగా క్రమం తప్పకుండా, సాధారణంగా రాత్రి తీసుకోండి.", "కారణం లేని కండరాల నొప్పి లేదా బలహీనత ఉంటే వైద్యుడికి చెప్పండి."],
+        "mr": ["सल्ल्यानुसार नियमितपणे, साधारणपणे रात्री घ्या.", "कारण नसताना स्नायूंमध्ये वेदना किंवा अशक्तपणा जाणवल्यास डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "aspirin_low_dose",
+      "displayName": "Aspirin (low dose, enteric coated)",
+      "therapeuticClass": "Antiplatelet (blood thinner)",
+      "purpose": {
+        "en": "Low-dose aspirin that helps prevent blood clots, heart attack and stroke.",
+        "hi": "कम मात्रा वाली एस्पिरिन जो खून के थक्के, हार्ट अटैक और स्ट्रोक से बचाव में मदद करती है।",
+        "bn": "কম মাত্রার অ্যাসপিরিন, যা রক্ত জমাট বাঁধা, হার্ট অ্যাটাক ও স্ট্রোক প্রতিরোধে সাহায্য করে।",
+        "ta": "இரத்த உறைவு, மாரடைப்பு, பக்கவாதம் ஆகியவற்றைத் தடுக்க உதவும் குறைந்த அளவு ஆஸ்பிரின்.",
+        "te": "రక్తం గడ్డకట్టడం, గుండెపోటు, పక్షవాతాన్ని నివారించడంలో సహాయపడే తక్కువ మోతాదు ఆస్పిరిన్.",
+        "mr": "रक्ताच्या गुठळ्या, हृदयविकाराचा झटका आणि पक्षाघात टाळण्यास मदत करणारी कमी डोसची ॲस्पिरिन."
+      },
+      "cautions": {
+        "en": ["Take after food to protect the stomach.", "Tell your doctor about black stools or unusual bleeding, and before any surgery or dental work."],
+        "hi": ["पेट की सुरक्षा के लिए खाने के बाद लें।", "काला मल या असामान्य खून बहे तो डॉक्टर को बताएं, और किसी भी ऑपरेशन या दांत के इलाज से पहले भी बताएं।"],
+        "bn": ["পাকস্থলী রক্ষার জন্য খাবারের পরে খান।", "কালো মল বা অস্বাভাবিক রক্তপাত হলে এবং যেকোনো অস্ত্রোপচার বা দাঁতের চিকিৎসার আগে ডাক্তারকে জানান।"],
+        "ta": ["வயிற்றைப் பாதுகாக்க உணவுக்குப் பின் எடுத்துக்கொள்ளவும்.", "கருப்பு மலம் அல்லது அசாதாரண இரத்தப்போக்கு இருந்தால், மற்றும் எந்த அறுவை சிகிச்சை அல்லது பல் சிகிச்சைக்கும் முன் மருத்துவரிடம் சொல்லவும்."],
+        "te": ["కడుపును రక్షించడానికి భోజనం తర్వాత తీసుకోండి.", "నల్లని మలం లేదా అసాధారణ రక్తస్రావం ఉంటే, అలాగే ఏదైనా శస్త్రచికిత్స లేదా దంత చికిత్సకు ముందు వైద్యుడికి చెప్పండి."],
+        "mr": ["पोटाच्या संरक्षणासाठी जेवणानंतर घ्या.", "काळी शौच किंवा असामान्य रक्तस्राव झाल्यास, तसेच कोणत्याही शस्त्रक्रिया किंवा दातांच्या उपचारांपूर्वी डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "pantoprazole",
+      "displayName": "Pantoprazole (gastro-resistant)",
+      "therapeuticClass": "Acid reducer (proton pump inhibitor)",
+      "purpose": {
+        "en": "Reduces stomach acid; used for acidity, heartburn and ulcers.",
+        "hi": "पेट का एसिड कम करती है; एसिडिटी, सीने में जलन और अल्सर में उपयोग होती है।",
+        "bn": "পাকস্থলীর অ্যাসিড কমায়; অম্বল, বুক জ্বালা ও আলসারে ব্যবহৃত হয়।",
+        "ta": "வயிற்று அமிலத்தைக் குறைக்கிறது; அசிடிட்டி, நெஞ்செரிச்சல், அல்சர் ஆகியவற்றுக்குப் பயன்படுகிறது.",
+        "te": "కడుపులో ఆమ్లాన్ని తగ్గిస్తుంది; ఎసిడిటీ, గుండెల్లో మంట, అల్సర్లకు వాడతారు.",
+        "mr": "पोटातील आम्ल कमी करते; ॲसिडिटी, छातीत जळजळ आणि अल्सरसाठी वापरले जाते."
+      },
+      "cautions": {
+        "en": ["Take on an empty stomach, 30–60 minutes before breakfast. Swallow whole.", "Do not use for long periods unless your doctor advises."],
+        "hi": ["खाली पेट, नाश्ते से 30–60 मिनट पहले लें। पूरी निगलें।", "डॉक्टर की सलाह के बिना लंबे समय तक न लें।"],
+        "bn": ["খালি পেটে, সকালের খাবারের ৩০–৬০ মিনিট আগে খান। গোটা গিলে ফেলুন।", "ডাক্তারের পরামর্শ ছাড়া দীর্ঘদিন খাবেন না।"],
+        "ta": ["வெறும் வயிற்றில், காலை உணவுக்கு 30–60 நிமிடங்கள் முன் எடுத்துக்கொள்ளவும். முழுதாக விழுங்கவும்.", "மருத்துவர் அறிவுறுத்தாவிட்டால் நீண்ட காலம் பயன்படுத்த வேண்டாம்."],
+        "te": ["ఖాళీ కడుపుతో, అల్పాహారానికి 30–60 నిమిషాల ముందు తీసుకోండి. పూర్తిగా మింగండి.", "వైద్యుడు చెప్పకపోతే ఎక్కువ కాలం వాడవద్దు."],
+        "mr": ["उपाशीपोटी, नाश्त्याच्या 30–60 मिनिटे आधी घ्या. संपूर्ण गिळा.", "डॉक्टरांच्या सल्ल्याशिवाय दीर्घकाळ घेऊ नका."]
+      }
+    },
+    {
+      "id": "amlodipine",
+      "displayName": "Amlodipine",
+      "therapeuticClass": "Blood pressure medicine (calcium channel blocker)",
+      "purpose": {
+        "en": "Lowers high blood pressure and helps prevent chest pain (angina).",
+        "hi": "हाई ब्लड प्रेशर कम करती है और सीने के दर्द (एंजाइना) से बचाव में मदद करती है।",
+        "bn": "উচ্চ রক্তচাপ কমায় এবং বুকের ব্যথা (অ্যানজাইনা) প্রতিরোধে সাহায্য করে।",
+        "ta": "உயர் இரத்த அழுத்தத்தைக் குறைத்து நெஞ்சு வலியை (ஆஞ்சைனா) தடுக்க உதவுகிறது.",
+        "te": "అధిక రక్తపోటును తగ్గిస్తుంది, ఛాతీ నొప్పి (ఆంజైనా) రాకుండా సహాయపడుతుంది.",
+        "mr": "उच्च रक्तदाब कमी करते आणि छातीतील वेदना (अँजायना) टाळण्यास मदत करते."
+      },
+      "cautions": {
+        "en": ["Ankle swelling can occur — tell your doctor if it bothers you.", "Do not stop suddenly without your doctor's advice."],
+        "hi": ["टखनों में सूजन हो सकती है — परेशानी हो तो डॉक्टर को बताएं।", "डॉक्टर की सलाह के बिना अचानक बंद न करें।"],
+        "bn": ["গোড়ালি ফুলতে পারে — অসুবিধা হলে ডাক্তারকে জানান।", "ডাক্তারের পরামর্শ ছাড়া হঠাৎ বন্ধ করবেন না।"],
+        "ta": ["கணுக்கால் வீக்கம் ஏற்படலாம் — தொந்தரவாக இருந்தால் மருத்துவரிடம் சொல்லவும்.", "மருத்துவர் அறிவுரையின்றி திடீரென நிறுத்த வேண்டாம்."],
+        "te": ["చీలమండల వాపు రావచ్చు — ఇబ్బందిగా ఉంటే వైద్యుడికి చెప్పండి.", "వైద్యుడి సలహా లేకుండా అకస్మాత్తుగా ఆపవద్దు."],
+        "mr": ["घोट्यांना सूज येऊ शकते — त्रास होत असल्यास डॉक्टरांना सांगा.", "डॉक्टरांच्या सल्ल्याशिवाय अचानक बंद करू नका."]
+      }
+    },
+    {
+      "id": "levothyroxine",
+      "displayName": "Levothyroxine (Thyroxine sodium)",
+      "therapeuticClass": "Thyroid hormone",
+      "purpose": {
+        "en": "Replaces thyroid hormone when the thyroid gland is underactive (hypothyroidism).",
+        "hi": "थायरॉइड ग्रंथि कम काम करने पर (हाइपोथायरॉइडिज़्म) थायरॉइड हार्मोन की कमी पूरी करती है।",
+        "bn": "থাইরয়েড গ্রন্থি কম কাজ করলে (হাইপোথাইরয়েডিজম) থাইরয়েড হরমোনের ঘাটতি পূরণ করে।",
+        "ta": "தைராய்டு சுரப்பி குறைவாகச் செயல்படும்போது (ஹைப்போதைராய்டிசம்) தைராய்டு ஹார்மோனை ஈடுசெய்கிறது.",
+        "te": "థైరాయిడ్ గ్రంథి తక్కువగా పనిచేసినప్పుడు (హైపోథైరాయిడిజం) థైరాయిడ్ హార్మోన్ లోపాన్ని భర్తీ చేస్తుంది.",
+        "mr": "थायरॉइड ग्रंथी कमी काम करत असल्यास (हायपोथायरॉइडिझम) थायरॉइड हार्मोनची कमतरता भरून काढते."
+      },
+      "cautions": {
+        "en": ["Take early in the morning on an empty stomach with water, 30–60 minutes before tea or breakfast.", "Keep a gap of at least 4 hours from calcium or iron tablets."],
+        "hi": ["सुबह जल्दी खाली पेट पानी के साथ, चाय या नाश्ते से 30–60 मिनट पहले लें।", "कैल्शियम या आयरन की गोलियों से कम से कम 4 घंटे का अंतर रखें।"],
+        "bn": ["সকালে খালি পেটে জল দিয়ে, চা বা প্রাতঃরাশের ৩০–৬০ মিনিট আগে খান।", "ক্যালসিয়াম বা আয়রন ট্যাবলেট থেকে অন্তত ৪ ঘণ্টা ব্যবধান রাখুন।"],
+        "ta": ["அதிகாலையில் வெறும் வயிற்றில் தண்ணீருடன், டீ அல்லது காலை உணவுக்கு 30–60 நிமிடங்கள் முன் எடுத்துக்கொள்ளவும்.", "கால்சியம் அல்லது இரும்புச்சத்து மாத்திரைகளுடன் குறைந்தது 4 மணி நேர இடைவெளி வைக்கவும்."],
+        "te": ["ఉదయాన్నే ఖాళీ కడుపుతో నీటితో, టీ లేదా అల్పాహారానికి 30–60 నిమిషాల ముందు తీసుకోండి.", "కాల్షియం లేదా ఐరన్ మాత్రలకు కనీసం 4 గంటల వ్యవధి ఉంచండి."],
+        "mr": ["सकाळी लवकर उपाशीपोटी पाण्यासोबत, चहा किंवा नाश्त्याच्या 30–60 मिनिटे आधी घ्या.", "कॅल्शियम किंवा लोहाच्या गोळ्यांपासून किमान 4 तासांचे अंतर ठेवा."]
+      }
+    },
+    {
+      "id": "calcium_vitamin_d3",
+      "displayName": "Calcium + Vitamin D3",
+      "therapeuticClass": "Bone health supplement",
+      "purpose": {
+        "en": "Calcium and vitamin D3 supplement for strong bones.",
+        "hi": "मज़बूत हड्डियों के लिए कैल्शियम और विटामिन D3 सप्लीमेंट।",
+        "bn": "মজবুত হাড়ের জন্য ক্যালসিয়াম ও ভিটামিন D3 সাপ্লিমেন্ট।",
+        "ta": "வலுவான எலும்புகளுக்கான கால்சியம் மற்றும் வைட்டமின் D3 சப்ளிமெண்ட்.",
+        "te": "బలమైన ఎముకల కోసం కాల్షియం మరియు విటమిన్ D3 సప్లిమెంట్.",
+        "mr": "मजबूत हाडांसाठी कॅल्शियम आणि व्हिटॅमिन D3 पूरक."
+      },
+      "cautions": {
+        "en": ["Take after food.", "Keep a gap of at least 4 hours from thyroid tablets."],
+        "hi": ["खाने के बाद लें।", "थायरॉइड की गोली से कम से कम 4 घंटे का अंतर रखें।"],
+        "bn": ["খাবারের পরে খান।", "থাইরয়েডের ট্যাবলেট থেকে অন্তত ৪ ঘণ্টা ব্যবধান রাখুন।"],
+        "ta": ["உணவுக்குப் பின் எடுத்துக்கொள்ளவும்.", "தைராய்டு மாத்திரையுடன் குறைந்தது 4 மணி நேர இடைவெளி வைக்கவும்."],
+        "te": ["భోజనం తర్వాత తీసుకోండి.", "థైరాయిడ్ మాత్రకు కనీసం 4 గంటల వ్యవధి ఉంచండి."],
+        "mr": ["जेवणानंतर घ्या.", "थायरॉइडच्या गोळीपासून किमान 4 तासांचे अंतर ठेवा."]
+      }
+    },
+    {
+      "id": "azithromycin",
+      "displayName": "Azithromycin",
+      "therapeuticClass": "Antibiotic (macrolide)",
+      "isAntibiotic": true,
+      "purpose": {
+        "en": "Antibiotic for bacterial infections of the chest, throat, ear or skin.",
+        "hi": "छाती, गले, कान या त्वचा के बैक्टीरियल संक्रमण के लिए एंटीबायोटिक।",
+        "bn": "বুক, গলা, কান বা ত্বকের ব্যাকটেরিয়াজনিত সংক্রমণের জন্য অ্যান্টিবায়োটিক।",
+        "ta": "மார்பு, தொண்டை, காது அல்லது தோல் பாக்டீரியா தொற்றுகளுக்கான ஆன்டிபயாட்டிக்.",
+        "te": "ఛాతీ, గొంతు, చెవి లేదా చర్మ బ్యాక్టీరియా ఇన్ఫెక్షన్లకు యాంటీబయాటిక్.",
+        "mr": "छाती, घसा, कान किंवा त्वचेच्या बॅक्टेरियल संसर्गासाठी अँटिबायोटिक."
+      },
+      "cautions": {
+        "en": ["Finish the full course as prescribed.", "Tell your doctor if you have heart rhythm problems or get severe diarrhoea."],
+        "hi": ["बताए अनुसार पूरा कोर्स पूरा करें।", "दिल की धड़कन की समस्या हो या तेज़ दस्त हों तो डॉक्टर को बताएं।"],
+        "bn": ["নির্দেশমতো পুরো কোর্স শেষ করুন।", "হৃদস্পন্দনের সমস্যা থাকলে বা তীব্র ডায়রিয়া হলে ডাক্তারকে জানান।"],
+        "ta": ["பரிந்துரைத்தபடி முழு மருந்துக் காலத்தையும் முடிக்கவும்.", "இதயத் துடிப்பு பிரச்சினை அல்லது கடுமையான வயிற்றுப்போக்கு இருந்தால் மருத்துவரிடம் சொல்லவும்."],
+        "te": ["సూచించిన విధంగా కోర్సు పూర్తి చేయండి.", "గుండె లయ సమస్యలు ఉన్నా లేదా తీవ్రమైన విరేచనాలు వచ్చినా వైద్యుడికి చెప్పండి."],
+        "mr": ["सांगितल्याप्रमाणे पूर्ण कोर्स पूर्ण करा.", "हृदयाच्या ठोक्यांचा त्रास असल्यास किंवा तीव्र जुलाब झाल्यास डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "ibuprofen_paracetamol",
+      "displayName": "Ibuprofen + Paracetamol",
+      "therapeuticClass": "Pain and fever reliever (NSAID + analgesic)",
+      "purpose": {
+        "en": "Relieves pain, swelling and fever.",
+        "hi": "दर्द, सूजन और बुखार में आराम देती है।",
+        "bn": "ব্যথা, ফোলা ও জ্বর কমায়।",
+        "ta": "வலி, வீக்கம், காய்ச்சல் ஆகியவற்றைக் குறைக்கிறது.",
+        "te": "నొప్పి, వాపు, జ్వరాన్ని తగ్గిస్తుంది.",
+        "mr": "वेदना, सूज आणि ताप कमी करते."
+      },
+      "cautions": {
+        "en": ["Take after food. Avoid if you have stomach ulcers or kidney problems unless your doctor says so.", "Do not take with other paracetamol-containing medicines."],
+        "hi": ["खाने के बाद लें। पेट में अल्सर या गुर्दे की समस्या हो तो डॉक्टर की सलाह के बिना न लें।", "पैरासिटामोल वाली दूसरी दवाओं के साथ न लें।"],
+        "bn": ["খাবারের পরে খান। পাকস্থলীর আলসার বা কিডনির সমস্যা থাকলে ডাক্তারের পরামর্শ ছাড়া খাবেন না।", "প্যারাসিটামল আছে এমন অন্য ওষুধের সঙ্গে খাবেন না।"],
+        "ta": ["உணவுக்குப் பின் எடுத்துக்கொள்ளவும். வயிற்றுப் புண் அல்லது சிறுநீரகப் பிரச்சினை இருந்தால் மருத்துவர் சொன்னால் மட்டுமே எடுக்கவும்.", "பாராசிட்டமால் உள்ள வேறு மருந்துகளுடன் எடுக்க வேண்டாம்."],
+        "te": ["భోజనం తర్వాత తీసుకోండి. కడుపులో అల్సర్ లేదా మూత్రపిండాల సమస్య ఉంటే వైద్యుడు చెబితేనే వాడండి.", "పారాసిటమాల్ ఉన్న ఇతర మందులతో కలిపి తీసుకోవద్దు."],
+        "mr": ["जेवणानंतर घ्या. पोटात अल्सर किंवा मूत्रपिंडाचा त्रास असल्यास डॉक्टरांनी सांगितल्याशिवाय घेऊ नका.", "पॅरासिटामॉल असलेल्या इतर औषधांसोबत घेऊ नका."]
+      }
+    },
+    {
+      "id": "salbutamol_inhaler",
+      "displayName": "Salbutamol (metered-dose inhaler)",
+      "therapeuticClass": "Reliever inhaler (bronchodilator)",
+      "purpose": {
+        "en": "Reliever inhaler that quickly opens the airways during wheezing or breathlessness.",
+        "hi": "घरघराहट या सांस फूलने पर जल्दी से सांस की नलियां खोलने वाला इनहेलर।",
+        "bn": "শ্বাসে সাঁই সাঁই শব্দ বা শ্বাসকষ্টের সময় দ্রুত শ্বাসনালি খুলে দেওয়ার ইনহেলার।",
+        "ta": "மூச்சிரைப்பு அல்லது மூச்சுத் திணறலின் போது காற்றுப் பாதைகளை விரைவாகத் திறக்கும் நிவாரண இன்ஹேலர்.",
+        "te": "ఊపిరి ఆడకపోవడం లేదా గురక సమయంలో శ్వాస మార్గాలను త్వరగా తెరిచే రిలీవర్ ఇన్హేలర్.",
+        "mr": "धाप लागणे किंवा घरघर होत असताना श्वासनलिका पटकन मोकळी करणारा इनहेलर."
+      },
+      "cautions": {
+        "en": ["Shake well. Breathe out fully, then press once while breathing in slowly; hold your breath for about 10 seconds.", "If you need it more often than usual, see your doctor."],
+        "hi": ["अच्छी तरह हिलाएं। पूरी सांस बाहर छोड़ें, फिर धीरे-धीरे सांस लेते हुए एक बार दबाएं; लगभग 10 सेकंड सांस रोकें।", "सामान्य से ज़्यादा बार ज़रूरत पड़े तो डॉक्टर से मिलें।"],
+        "bn": ["ভালো করে ঝাঁকান। পুরো শ্বাস ছেড়ে দিন, তারপর ধীরে শ্বাস নিতে নিতে একবার চাপুন; প্রায় ১০ সেকেন্ড শ্বাস ধরে রাখুন।", "স্বাভাবিকের চেয়ে বেশি বার দরকার হলে ডাক্তার দেখান।"],
+        "ta": ["நன்றாகக் குலுக்கவும். முழுமையாக மூச்சை வெளியே விட்டு, மெதுவாக மூச்சை உள்ளிழுக்கும்போது ஒருமுறை அழுத்தவும்; சுமார் 10 விநாடிகள் மூச்சை அடக்கவும்.", "வழக்கத்தை விட அதிகமாகத் தேவைப்பட்டால் மருத்துவரைப் பார்க்கவும்."],
+        "te": ["బాగా కుదపండి. పూర్తిగా శ్వాస వదిలి, నెమ్మదిగా శ్వాస పీలుస్తూ ఒకసారి నొక్కండి; సుమారు 10 సెకన్లు శ్వాస బిగబట్టండి.", "సాధారణం కంటే ఎక్కువసార్లు అవసరమైతే వైద్యుడిని కలవండి."],
+        "mr": ["चांगले हलवा. पूर्ण श्वास सोडा, मग हळूहळू श्वास घेताना एकदा दाबा; सुमारे 10 सेकंद श्वास रोखून धरा.", "नेहमीपेक्षा जास्त वेळा लागल्यास डॉक्टरांना भेटा."]
+      }
+    },
+    {
+      "id": "ambroxol_levosalbutamol_guaifenesin",
+      "displayName": "Ambroxol + Levosalbutamol + Guaifenesin (syrup)",
+      "therapeuticClass": "Cough syrup (mucolytic + bronchodilator + expectorant)",
+      "purpose": {
+        "en": "Cough syrup that loosens mucus and eases breathing in wet (chesty) cough.",
+        "hi": "बलगम वाली खांसी में बलगम ढीला करने और सांस आसान करने वाला कफ सिरप।",
+        "bn": "কফযুক্ত কাশিতে কফ পাতলা করে শ্বাস নেওয়া সহজ করার কাশির সিরাপ।",
+        "ta": "சளியுடன் கூடிய இருமலில் சளியைத் தளர்த்தி மூச்சுவிடுவதை எளிதாக்கும் இருமல் சிரப்.",
+        "te": "కఫంతో కూడిన దగ్గులో కఫాన్ని పలుచన చేసి శ్వాసను సులభం చేసే దగ్గు సిరప్.",
+        "mr": "कफ असलेल्या खोकल्यात कफ सैल करून श्वास घेणे सोपे करणारे कफ सिरप."
+      },
+      "cautions": {
+        "en": ["Measure each dose with the cup provided, not a kitchen spoon.", "May cause tremor or a fast heartbeat — tell your doctor if this happens."],
+        "hi": ["हर खुराक साथ दिए गए कप से नापें, रसोई के चम्मच से नहीं।", "हाथ कांपना या दिल की धड़कन तेज़ हो सकती है — ऐसा हो तो डॉक्टर को बताएं।"],
+        "bn": ["প্রতিটি ডোজ সঙ্গে দেওয়া কাপ দিয়ে মাপুন, রান্নাঘরের চামচ দিয়ে নয়।", "হাত কাঁপা বা দ্রুত হৃদস্পন্দন হতে পারে — এমন হলে ডাক্তারকে জানান।"],
+        "ta": ["ஒவ்வொரு டோஸையும் சமையலறைக் கரண்டியால் அல்ல, கொடுக்கப்பட்ட அளவுக் கோப்பையால் அளக்கவும்.", "கை நடுக்கம் அல்லது வேகமான இதயத் துடிப்பு ஏற்படலாம் — அப்படி இருந்தால் மருத்துவரிடம் சொல்லவும்."],
+        "te": ["ప్రతి మోతాదును వంటగది చెంచాతో కాకుండా ఇచ్చిన కొలత కప్పుతో కొలవండి.", "చేతులు వణకడం లేదా గుండె వేగంగా కొట్టుకోవడం జరగవచ్చు — అలా అయితే వైద్యుడికి చెప్పండి."],
+        "mr": ["प्रत्येक डोस स्वयंपाकघरातील चमच्याने नव्हे, तर सोबत दिलेल्या कपाने मोजा.", "हात थरथरणे किंवा हृदयाचे ठोके जलद होऊ शकतात — असे झाल्यास डॉक्टरांना सांगा."]
+      }
+    },
+    {
+      "id": "telmisartan_hydrochlorothiazide",
+      "displayName": "Telmisartan + Hydrochlorothiazide",
+      "therapeuticClass": "Blood pressure medicine (ARB + diuretic)",
+      "purpose": {
+        "en": "Combination medicine that lowers high blood pressure.",
+        "hi": "हाई ब्लड प्रेशर कम करने वाली मिश्रित दवा।",
+        "bn": "উচ্চ রক্তচাপ কমানোর মিশ্র ওষুধ।",
+        "ta": "உயர் இரத்த அழுத்தத்தைக் குறைக்கும் கூட்டு மருந்து.",
+        "te": "అధిక రక్తపోటును తగ్గించే కలయిక మందు.",
+        "mr": "उच्च रक्तदाब कमी करणारे संयुक्त औषध."
+      },
+      "cautions": {
+        "en": ["It may make you pass urine more often — take it in the morning.", "Not for use in pregnancy. Get up slowly if you feel dizzy."],
+        "hi": ["इससे पेशाब ज़्यादा आ सकता है — सुबह लें।", "गर्भावस्था में उपयोग न करें। चक्कर आए तो धीरे-धीरे उठें।"],
+        "bn": ["এতে প্রস্রাব বেশি হতে পারে — সকালে খান।", "গর্ভাবস্থায় ব্যবহার করবেন না। মাথা ঘুরলে ধীরে উঠুন।"],
+        "ta": ["அடிக்கடி சிறுநீர் கழிக்கத் தோன்றலாம் — காலையில் எடுத்துக்கொள்ளவும்.", "கர்ப்ப காலத்தில் பயன்படுத்தக் கூடாது. தலைச்சுற்றல் இருந்தால் மெதுவாக எழுந்திருக்கவும்."],
+        "te": ["మూత్రం ఎక్కువసార్లు రావచ్చు — ఉదయం తీసుకోండి.", "గర్భధారణ సమయంలో వాడకూడదు. తల తిరిగితే నెమ్మదిగా లేవండి."],
+        "mr": ["यामुळे लघवी जास्त वेळा होऊ शकते — सकाळी घ्या.", "गर्भावस्थेत वापरू नका. चक्कर आल्यास हळूहळू उठा."]
+      }
+    },
+    {
+      "id": "metformin",
+      "displayName": "Metformin (SR)",
+      "therapeuticClass": "Diabetes medicine (biguanide)",
+      "purpose": {
+        "en": "Controls blood sugar in type 2 diabetes.",
+        "hi": "टाइप 2 डायबिटीज़ में ब्लड शुगर को नियंत्रित करती है।",
+        "bn": "টাইপ ২ ডায়াবেটিসে রক্তে শর্করা নিয়ন্ত্রণ করে।",
+        "ta": "வகை 2 நீரிழிவில் இரத்தச் சர்க்கரையைக் கட்டுப்படுத்துகிறது.",
+        "te": "టైప్ 2 మధుమేహంలో రక్తంలో చక్కెరను నియంత్రిస్తుంది.",
+        "mr": "टाइप 2 मधुमेहात रक्तातील साखर नियंत्रित करते."
+      },
+      "cautions": {
+        "en": ["Take with or after food to reduce stomach upset; swallow SR tablets whole.", "Inform your doctor before any scan with contrast dye or any surgery."],
+        "hi": ["पेट की गड़बड़ी कम करने के लिए खाने के साथ या बाद में लें; SR गोली पूरी निगलें।", "कॉन्ट्रास्ट डाई वाले किसी स्कैन या ऑपरेशन से पहले डॉक्टर को बताएं।"],
+        "bn": ["পেটের অস্বস্তি কমাতে খাবারের সঙ্গে বা পরে খান; SR ট্যাবলেট গোটা গিলুন।", "কনট্রাস্ট ডাই দিয়ে কোনো স্ক্যান বা অস্ত্রোপচারের আগে ডাক্তারকে জানান।"],
+        "ta": ["வயிற்றுக் கோளாறைக் குறைக்க உணவுடன் அல்லது உணவுக்குப் பின் எடுக்கவும்; SR மாத்திரையை முழுதாக விழுங்கவும்.", "கான்ட்ராஸ்ட் சாயம் கொண்ட ஸ்கேன் அல்லது அறுவை சிகிச்சைக்கு முன் மருத்துவரிடம் தெரிவிக்கவும்."],
+        "te": ["కడుపు ఇబ్బంది తగ్గడానికి భోజనంతో లేదా తర్వాత తీసుకోండి; SR మాత్రను పూర్తిగా మింగండి.", "కాంట్రాస్ట్ డై స్కాన్ లేదా శస్త్రచికిత్సకు ముందు వైద్యుడికి తెలియజేయండి."],
+        "mr": ["पोटाचा त्रास कमी करण्यासाठी जेवणासोबत किंवा नंतर घ्या; SR गोळी संपूर्ण गिळा.", "कॉन्ट्रास्ट डाय असलेल्या स्कॅन किंवा शस्त्रक्रियेपूर्वी डॉक्टरांना कळवा."]
+      }
+    }
+  ],
+  "drugs": [
+    {
+      "id": "augmentin-625-duo",
+      "brand": "Augmentin 625 Duo",
+      "aliases": ["AUGMENTIN 625 DUO", "AUGMENTIN 625 DUO TAB", "AUGMENTIN DUO 625", "AUGMENTIN 625"],
+      "manufacturer": "GlaxoSmithKline Pharmaceuticals",
+      "saltId": "amoxicillin_clavulanate",
+      "components": [{ "name": "amoxicillin", "amount": 500, "unit": "mg" }, { "name": "clavulanic acid", "amount": 125, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 10,
+      "visual": { "shape": "oval", "color": "#F4F1EA", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "39", "name": "Amoxycillin 500mg and Potassium Clavulanate 125mg Tablets IP", "unitSize": "6's" },
+      "mrpPerUnitInr": 22.3, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "pan-d",
+      "brand": "Pan-D",
+      "aliases": ["PAN-D", "PAN D", "PAN-D CAP", "PAND CAPSULE", "PAN-D CAPSULE"],
+      "manufacturer": "Alkem Laboratories",
+      "saltId": "pantoprazole_domperidone",
+      "components": [{ "name": "pantoprazole", "amount": 40, "unit": "mg", "release": "EC" }, { "name": "domperidone", "amount": 30, "unit": "mg", "release": "SR" }],
+      "form": "capsule", "doseUnit": "capsule", "packSize": 15,
+      "visual": { "shape": "capsule", "color": "#F2C94C", "secondaryColor": "#FFFFFF", "scoreLine": false, "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 14.9, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "pan-40",
+      "brand": "Pan 40",
+      "aliases": ["PAN 40", "PAN-40", "PAN 40 TAB"],
+      "manufacturer": "Alkem Laboratories",
+      "saltId": "pantoprazole",
+      "components": [{ "name": "pantoprazole", "amount": 40, "unit": "mg", "release": "EC" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oval", "color": "#F6E7A9", "scoreLine": false, "coating": "enteric", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "212", "name": "Pantoprazole Gastro Resistant Tablets IP 40 mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 11.5, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "dolo-650",
+      "brand": "Dolo 650",
+      "aliases": ["DOLO 650", "DOLO-650", "DOLO 650 TAB", "DOLO650"],
+      "manufacturer": "Micro Labs",
+      "saltId": "paracetamol",
+      "components": [{ "name": "paracetamol", "amount": 650, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oblong", "color": "#FFFFFF", "scoreLine": true, "coating": "plain", "illustrative": true },
+      "schedule": "unknown", "isJanAushadhi": false,
+      "janAushadhi": { "code": "511", "name": "Paracetamol Tablets IP 650 mg", "unitSize": "15's" },
+      "mrpPerUnitInr": 2.06, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "crocin-advance",
+      "brand": "Crocin Advance",
+      "aliases": ["CROCIN ADVANCE", "CROCIN ADV", "CROCIN ADVANCE 500"],
+      "manufacturer": "Haleon (formerly GSK Consumer Healthcare)",
+      "saltId": "paracetamol",
+      "components": [{ "name": "paracetamol", "amount": 500, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oblong", "color": "#FFFFFF", "scoreLine": true, "coating": "film", "illustrative": true },
+      "schedule": "none", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 1.4, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "montair-lc",
+      "brand": "Montair-LC",
+      "aliases": ["MONTAIR-LC", "MONTAIR LC", "MONTAIR LC TAB", "MONTAIRLC"],
+      "manufacturer": "Cipla",
+      "saltId": "montelukast_levocetirizine",
+      "components": [{ "name": "montelukast", "amount": 10, "unit": "mg" }, { "name": "levocetirizine", "amount": 5, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oval", "color": "#F7E9C6", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "252", "name": "Montelukast Sodium 10mg and Levocetirizine 5mg Tablets IP", "unitSize": "10's" },
+      "mrpPerUnitInr": 17.2, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "telma-40",
+      "brand": "Telma 40",
+      "aliases": ["TELMA 40", "TELMA-40", "TELMA 40 TAB", "TELMA40"],
+      "manufacturer": "Glenmark Pharmaceuticals",
+      "saltId": "telmisartan",
+      "components": [{ "name": "telmisartan", "amount": 40, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oblong", "color": "#FFFFFF", "scoreLine": false, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "300", "name": "Telmisartan Tablets IP 40mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 14.0, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "telma-h",
+      "brand": "Telma-H",
+      "aliases": ["TELMA-H", "TELMA H", "TELMA H TAB"],
+      "manufacturer": "Glenmark Pharmaceuticals",
+      "saltId": "telmisartan_hydrochlorothiazide",
+      "components": [{ "name": "telmisartan", "amount": 40, "unit": "mg" }, { "name": "hydrochlorothiazide", "amount": 12.5, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oblong", "color": "#F4D3DA", "scoreLine": false, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 16.4, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "glycomet-gp-1",
+      "brand": "Glycomet-GP 1",
+      "aliases": ["GLYCOMET-GP 1", "GLYCOMET GP 1", "GLYCOMET GP1", "GLYCOMET-GP1 TAB", "GLYCOMET GP 1 TAB"],
+      "manufacturer": "USV",
+      "saltId": "glimepiride_metformin",
+      "components": [{ "name": "glimepiride", "amount": 1, "unit": "mg" }, { "name": "metformin", "amount": 500, "unit": "mg", "release": "SR" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oblong", "color": "#F9F7F1", "scoreLine": true, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "janAushadhiNote": "Jan Aushadhi code 34 is Metformin PR 500 mg + Glimepiride 2 mg — a DIFFERENT strength, so it is not a substitute for Glycomet-GP 1.",
+      "mrpPerUnitInr": 6.1, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "glycomet-500-sr",
+      "brand": "Glycomet 500 SR",
+      "aliases": ["GLYCOMET 500 SR", "GLYCOMET SR 500", "GLYCOMET 500"],
+      "manufacturer": "USV",
+      "saltId": "metformin",
+      "components": [{ "name": "metformin", "amount": 500, "unit": "mg", "release": "SR" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 20,
+      "visual": { "shape": "oblong", "color": "#FFFFFF", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 1.9, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "atorva-10",
+      "brand": "Atorva 10",
+      "aliases": ["ATORVA 10", "ATORVA-10", "ATORVA 10 TAB", "ATORVA10"],
+      "manufacturer": "Zydus Lifesciences",
+      "saltId": "atorvastatin",
+      "components": [{ "name": "atorvastatin", "amount": 10, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "round", "color": "#FFFFFF", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "266", "name": "Atorvastatin Tablets IP 10mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 9.5, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "ecosprin-75",
+      "brand": "Ecosprin 75",
+      "aliases": ["ECOSPRIN 75", "ECOSPRIN-75", "ECOSPRIN 75 TAB", "ECOSPRIN75"],
+      "manufacturer": "USV",
+      "saltId": "aspirin_low_dose",
+      "components": [{ "name": "aspirin", "amount": 75, "unit": "mg", "release": "EC" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 14,
+      "visual": { "shape": "round", "color": "#F6B9A0", "scoreLine": false, "coating": "enteric", "illustrative": true },
+      "schedule": "unknown", "isJanAushadhi": false,
+      "janAushadhi": { "code": "790", "name": "Aspirin Enteric Coated Tablets IP 75mg", "unitSize": "14's" },
+      "mrpPerUnitInr": 0.5, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "pantocid-40",
+      "brand": "Pantocid 40",
+      "aliases": ["PANTOCID 40", "PANTOCID-40", "PANTOCID 40 TAB", "PANTOCID"],
+      "manufacturer": "Sun Pharmaceutical Industries",
+      "saltId": "pantoprazole",
+      "components": [{ "name": "pantoprazole", "amount": 40, "unit": "mg", "release": "EC" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oval", "color": "#F3DD8B", "scoreLine": false, "coating": "enteric", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "212", "name": "Pantoprazole Gastro Resistant Tablets IP 40 mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 13.5, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "amlokind-5",
+      "brand": "Amlokind-5",
+      "aliases": ["AMLOKIND-5", "AMLOKIND 5", "AMLOKIND 5 TAB", "AMLOKIND"],
+      "manufacturer": "Mankind Pharma",
+      "saltId": "amlodipine",
+      "components": [{ "name": "amlodipine", "amount": 5, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "round", "color": "#FFFFFF", "scoreLine": true, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "264", "name": "Amlodipine Tablets IP 5mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 2.6, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "thyronorm-50",
+      "brand": "Thyronorm 50 mcg",
+      "aliases": ["THYRONORM 50", "THYRONORM 50 MCG", "THYRONORM 50MCG", "THYRONORM"],
+      "manufacturer": "Abbott India",
+      "saltId": "levothyroxine",
+      "components": [{ "name": "levothyroxine", "amount": 50, "unit": "mcg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 100,
+      "visual": { "shape": "round", "color": "#FFFFFF", "scoreLine": true, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false,
+      "janAushadhi": { "code": "1221", "name": "Thyroxine Sodium Tablets IP 50mcg", "unitSize": "100's in Bottle" },
+      "mrpPerUnitInr": 1.9, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "shelcal-500",
+      "brand": "Shelcal 500",
+      "aliases": ["SHELCAL 500", "SHELCAL-500", "SHELCAL 500 TAB", "SHELCAL"],
+      "manufacturer": "Torrent Pharmaceuticals",
+      "saltId": "calcium_vitamin_d3",
+      "components": [{ "name": "calcium", "amount": 500, "unit": "mg", "note": "elemental, as calcium carbonate" }, { "name": "vitamin d3", "amount": 250, "unit": "IU" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 15,
+      "visual": { "shape": "oblong", "color": "#F2F2F2", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "none", "isJanAushadhi": false,
+      "janAushadhi": { "code": "220", "name": "Calcium 500mg and Vitamin D3 250IU Tablets IP", "unitSize": "10's" },
+      "mrpPerUnitInr": 8.6, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "azithral-500",
+      "brand": "Azithral 500",
+      "aliases": ["AZITHRAL 500", "AZITHRAL-500", "AZITHRAL 500 TAB", "AZITHRAL"],
+      "manufacturer": "Alembic Pharmaceuticals",
+      "saltId": "azithromycin",
+      "components": [{ "name": "azithromycin", "amount": 500, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 5,
+      "visual": { "shape": "oblong", "color": "#FFFFFF", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 23.5, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "combiflam",
+      "brand": "Combiflam",
+      "aliases": ["COMBIFLAM", "COMBIFLAM TAB"],
+      "manufacturer": "Sanofi India",
+      "saltId": "ibuprofen_paracetamol",
+      "components": [{ "name": "ibuprofen", "amount": 400, "unit": "mg" }, { "name": "paracetamol", "amount": 325, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 20,
+      "visual": { "shape": "oblong", "color": "#FFFFFF", "scoreLine": true, "coating": "film", "illustrative": true },
+      "schedule": "unknown", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 2.1, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "asthalin-inhaler",
+      "brand": "Asthalin Inhaler",
+      "aliases": ["ASTHALIN INHALER", "ASTHALIN 100 INHALER", "ASTHALIN INH", "ASTHALIN"],
+      "manufacturer": "Cipla",
+      "saltId": "salbutamol_inhaler",
+      "components": [{ "name": "salbutamol", "amount": 100, "unit": "mcg/dose" }],
+      "form": "inhaler", "doseUnit": "puff", "packSize": 200,
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 150.0, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "ascoril-ls-syrup",
+      "brand": "Ascoril LS Syrup",
+      "aliases": ["ASCORIL LS SYRUP", "ASCORIL LS", "ASCORIL-LS SYP", "ASCORIL LS SYP 100ML"],
+      "manufacturer": "Glenmark Pharmaceuticals",
+      "saltId": "ambroxol_levosalbutamol_guaifenesin",
+      "components": [{ "name": "ambroxol", "amount": 30, "unit": "mg/5ml" }, { "name": "levosalbutamol", "amount": 1, "unit": "mg/5ml" }, { "name": "guaifenesin", "amount": 50, "unit": "mg/5ml" }],
+      "form": "syrup", "doseUnit": "ml", "packSize": 100,
+      "schedule": "H", "isJanAushadhi": false, "janAushadhi": null,
+      "mrpPerUnitInr": 118.0, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "ja-212-pantoprazole-40",
+      "brand": "Pantoprazole Gastro Resistant Tablets IP 40 mg (Jan Aushadhi)",
+      "aliases": ["PANTOPRAZOLE GR TAB IP 40MG", "PANTOPRAZOLE GASTRO RESISTANT TABLETS IP 40 MG", "PANTOPRAZOLE 40MG TAB", "PANTOPRAZOLE 40"],
+      "manufacturer": "PMBI — Jan Aushadhi (contract manufactured)",
+      "saltId": "pantoprazole",
+      "components": [{ "name": "pantoprazole", "amount": 40, "unit": "mg", "release": "EC" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 10,
+      "visual": { "shape": "oval", "color": "#F1E3A0", "scoreLine": false, "coating": "enteric", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": true,
+      "janAushadhi": { "code": "212", "name": "Pantoprazole Gastro Resistant Tablets IP 40 mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 1.3, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "ja-264-amlodipine-5",
+      "brand": "Amlodipine Tablets IP 5mg (Jan Aushadhi)",
+      "aliases": ["AMLODIPINE TAB IP 5MG", "AMLODIPINE TABLETS IP 5MG", "AMLODIPINE 5MG TAB", "AMLODIPINE 5"],
+      "manufacturer": "PMBI — Jan Aushadhi (contract manufactured)",
+      "saltId": "amlodipine",
+      "components": [{ "name": "amlodipine", "amount": 5, "unit": "mg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 10,
+      "visual": { "shape": "round", "color": "#FFFFFF", "scoreLine": false, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": true,
+      "janAushadhi": { "code": "264", "name": "Amlodipine Tablets IP 5mg", "unitSize": "10's" },
+      "mrpPerUnitInr": 0.4, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "ja-1221-thyroxine-50",
+      "brand": "Thyroxine Sodium Tablets IP 50mcg (Jan Aushadhi)",
+      "aliases": ["THYROXINE SODIUM TAB IP 50MCG", "THYROXINE SODIUM TABLETS IP 50MCG", "THYROXINE 50MCG TAB", "THYROXINE 50 MCG"],
+      "manufacturer": "PMBI — Jan Aushadhi (contract manufactured)",
+      "saltId": "levothyroxine",
+      "components": [{ "name": "levothyroxine", "amount": 50, "unit": "mcg" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 100,
+      "visual": { "shape": "round", "color": "#FFFFFF", "scoreLine": true, "coating": "plain", "illustrative": true },
+      "schedule": "H", "isJanAushadhi": true,
+      "janAushadhi": { "code": "1221", "name": "Thyroxine Sodium Tablets IP 50mcg", "unitSize": "100's in Bottle" },
+      "mrpPerUnitInr": 0.6, "priceIsIllustrative": true, "verified": false
+    },
+    {
+      "id": "ja-220-calcium-d3",
+      "brand": "Calcium 500mg and Vitamin D3 250IU Tablets IP (Jan Aushadhi)",
+      "aliases": ["CALCIUM 500MG + VIT D3 250IU TAB", "CALCIUM 500MG AND VITAMIN D3 250IU TABLETS IP", "CALCIUM VIT D3 TAB", "CALCIUM 500 + D3 250"],
+      "manufacturer": "PMBI — Jan Aushadhi (contract manufactured)",
+      "saltId": "calcium_vitamin_d3",
+      "components": [{ "name": "calcium", "amount": 500, "unit": "mg" }, { "name": "vitamin d3", "amount": 250, "unit": "IU" }],
+      "form": "tablet", "doseUnit": "tablet", "packSize": 10,
+      "visual": { "shape": "oblong", "color": "#F5F5F5", "scoreLine": false, "coating": "film", "illustrative": true },
+      "schedule": "none", "isJanAushadhi": true,
+      "janAushadhi": { "code": "220", "name": "Calcium 500mg and Vitamin D3 250IU Tablets IP", "unitSize": "10's" },
+      "mrpPerUnitInr": 2.4, "priceIsIllustrative": true, "verified": false
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "case1-acute",
+    "title": "Acute care & safety mismatch",
+    "subtitle": "Elderly patient · antibiotic course · pharmacy short-supplied",
+    "story": "A 68-year-old with a throat and chest infection. The doctor wrote Augmentin 1-0-1 for 7 days (14 tablets) but the pharmacy billed only 10 — the course would stop on day 6. DoseVeda catches it before the patient leaves the counter.",
+    "tags": ["Antibiotic", "Quantity mismatch", "SOS dose", "Bedtime dose"],
+    "images": { "bill": "/samples/case1-bill.png", "rx": "/samples/case1-rx.png" },
+    "patient": { "name": "Ramesh Demo", "age": 68, "sex": "M", "phone": "9800000001" },
+    "doctor": {
+      "name": "Dr. A. K. Sample",
+      "qualification": "MBBS, MD (Medicine)",
+      "regNo": "MMC/SAMPLE/0000",
+      "clinic": "Sample Family Clinic",
+      "address": "Sample Market Road, Pune 411001",
+      "phone": "9800000010"
+    },
+    "pharmacy": {
+      "name": "DEMO CARE PHARMACY",
+      "address": "Shop 4, Sample Market Rd, Pune 411001",
+      "gstin": "27AAAAA0000A1Z5",
+      "dlNo": "SAMPLE/DL/20B/0001",
+      "phone": "9800000011",
+      "billNo": "DCP/26/0457",
+      "date": "09/12/2026"
+    },
+    "billItems": [
+      { "printed": "AUGMENTIN 625 DUO TAB", "batch": "AUG5512", "exp": "08/27", "qty": 10, "rate": 22.30 },
+      { "printed": "PAN-D CAP", "batch": "PDC0931", "exp": "11/27", "qty": 15, "rate": 14.90 },
+      { "printed": "DOLO 650 TAB", "batch": "DL24117", "exp": "03/28", "qty": 10, "rate": 2.06 },
+      { "printed": "MONTAIR LC TAB", "batch": "MLC7720", "exp": "06/27", "qty": 10, "rate": 17.20 }
+    ],
+    "rxLines": [
+      { "text": "Tab. Augmentin 625 Duo", "sig": "1 - 0 - 1", "duration": "x 7 days", "note": "after food" },
+      { "text": "Cap. Pan-D", "sig": "1 - 0 - 0", "duration": "x 7 days", "note": "before breakfast" },
+      { "text": "Tab. Dolo 650", "sig": "SOS", "duration": "", "note": "if fever >100°F (max 3/day)" },
+      { "text": "Tab. Montair-LC", "sig": "0 - 0 - 1", "duration": "x 10 days", "note": "HS" }
+    ],
+    "rxAdvice": "Warm saline gargles. Plenty of fluids. Review after 7 days.",
+    "precomputedBillOcr": "DEMO CARE PHARMACY\n** SYNTHETIC SAMPLE - FICTIONAL **\nShop 4, Sample Market Rd, Pune 411001\nPh: 9800000011\nGSTIN: 27AAAAA0000A1Z5\nDL No: SAMPLE/DL/20B/0001\nTAX INVOICE   Bill No: DCP/26/0457\nDate: 09/12/2026  Time: 10:42\nPatient: Ramesh Demo   Mob: 9800000001\nDr. A. K. Sample  Reg No: MMC/SAMPLE/0000\n------------------------------------------------\nSN ITEM                 BATCH   EXP   QTY  RATE    AMT\n1  AUGMNTN 625 DUO TAB  AUG5512 08/27  10  22.30  223.00\n2  PAN-D CAP            PDC0931 11/27  15  14.90  223.50\n3  D0LO 650 TAB         DL24117 03/28  10   2.06   20.60\n4  M0NTAIR LC TAB       MLC7720 06/27  10  17.20  172.00\n------------------------------------------------\nTOTAL (MRP incl. GST)                       639.10\nGet well soon.",
+    "precomputedRxRead": {
+      "model": "pre-computed demo read",
+      "advice": "Warm saline gargles. Plenty of fluids. Review after 7 days.",
+      "items": [
+        { "rawText": "Tab. Augmentin 625 Duo  1-0-1  x 7 days  after food", "brandRead": "Augmentin 625 Duo", "matchedBillIndex": 0, "pattern": "1-0-1", "frequencyCode": "BD", "food": "after", "durationDays": 7, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.95, "dose": 0.93, "duration": 0.9 } },
+        { "rawText": "Cap. Pan-D  1-0-0  x 7 days  before breakfast", "brandRead": "Pan-D", "matchedBillIndex": 1, "pattern": "1-0-0", "frequencyCode": "OD", "food": "before", "durationDays": 7, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.92, "dose": 0.9, "duration": 0.88 } },
+        { "rawText": "Tab. Dolo 650  SOS  if fever >100°F (max 3/day)", "brandRead": "Dolo 650", "matchedBillIndex": 2, "pattern": null, "frequencyCode": "SOS", "food": "any", "durationDays": null, "sos": true, "maxPerDay": 3, "confidence": { "brand": 0.94, "dose": 0.86, "duration": 1.0 }, "note": "Only if fever is above 100°F" },
+        { "rawText": "Tab. Montair-LC  0-0-1  x 10 days  HS", "brandRead": "Montair-LC", "matchedBillIndex": 3, "pattern": "0-0-1", "frequencyCode": "HS", "food": "any", "durationDays": 10, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.71, "dose": 0.9, "duration": 0.62 }, "note": "Handwriting unclear: duration could be 10 or 16 days" }
+      ]
+    }
+  },
+  {
+    "id": "case2-chronic",
+    "title": "Chronic diabetes & cardiac care",
+    "subtitle": "Monthly refill · before-food vs after-food vs bedtime",
+    "story": "A 57-year-old on four long-term medicines. Getting the timing right matters: Glycomet-GP before meals, Ecosprin after lunch, Atorva at bedtime. The strength digit on Glycomet-GP is smudged, and the pharmacy gave 28 Ecosprin for a 30-day month.",
+    "tags": ["Diabetes", "Heart", "Before/after food", "Low-confidence read"],
+    "images": { "bill": "/samples/case2-bill.png", "rx": "/samples/case2-rx.png" },
+    "patient": { "name": "Sunita Demo", "age": 57, "sex": "F", "phone": "9800000002" },
+    "doctor": {
+      "name": "Dr. A. K. Sample",
+      "qualification": "MBBS, MD (Medicine), Diabetologist",
+      "regNo": "TNMC/SAMPLE/0000",
+      "clinic": "Sample Diabetes & Heart Clinic",
+      "address": "12 Demo Nagar, Chennai 600001",
+      "phone": "9800000020"
+    },
+    "pharmacy": {
+      "name": "SAMPLE HEALTH MEDICOS",
+      "address": "12 Demo Nagar, Chennai 600001",
+      "gstin": "33AAAAA0000A1Z5",
+      "dlNo": "SAMPLE/DL/21B/0002",
+      "phone": "9800000022",
+      "billNo": "SHM-26-1180",
+      "date": "09/12/2026"
+    },
+    "billItems": [
+      { "printed": "TELMA 40 TAB", "batch": "TLM4402", "exp": "09/28", "qty": 30, "rate": 14.00 },
+      { "printed": "GLYCOMET-GP 1 TAB", "batch": "GGP1187", "exp": "05/28", "qty": 60, "rate": 6.10 },
+      { "printed": "ATORVA 10 TAB", "batch": "ATV1035", "exp": "12/27", "qty": 30, "rate": 9.50 },
+      { "printed": "ECOSPRIN 75 TAB", "batch": "ECS0075", "exp": "02/28", "qty": 28, "rate": 0.50 }
+    ],
+    "rxLines": [
+      { "text": "Tab. Telma 40", "sig": "1 - 0 - 0", "duration": "x 1 month", "note": "" },
+      { "text": "Tab. Glycomet-GP 1", "sig": "1 - 0 - 1", "duration": "x 1 month", "note": "AC (before food)" },
+      { "text": "Tab. Atorva 10", "sig": "0 - 0 - 1", "duration": "x 1 month", "note": "HS" },
+      { "text": "Tab. Ecosprin 75", "sig": "0 - 1 - 0", "duration": "x 1 month", "note": "PC (after lunch)" }
+    ],
+    "rxAdvice": "Diet control. Walk 30 min daily. FBS & PPBS after 1 month.",
+    "precomputedBillOcr": "SAMPLE HEALTH MEDICOS\n** SYNTHETIC SAMPLE - FICTIONAL **\n12 Demo Nagar, Chennai 600001\nPh: 9800000022  GSTIN: 33AAAAA0000A1Z5\nDL No: SAMPLE/DL/21B/0002\nBill No: SHM-26-1180   Date: 09/12/2026\nPatient: Sunita Demo  Ph: 9800000002\nDr. A. K. Sample  Reg No: TNMC/SAMPLE/0000\n------------------------------------------------\nSN ITEM                 BATCH    EXP   QTY  RATE   AMT\n1  TELMA 40 TAB         TLM4402  09/28  30  14.00  420.00\n2  GLYCOMET-GP 1 TAB    GGP1187  05/28  60   6.10  366.00\n3  ATORVA 10 TAB        ATV1035  12/27  30   9.50  285.00\n4  EC0SPRIN 75 TAB      ECS0075  02/28  28   0.50   14.00\n------------------------------------------------\nTOTAL (MRP incl. GST)                      1085.00",
+    "precomputedRxRead": {
+      "model": "pre-computed demo read",
+      "advice": "Diet control. Walk 30 min daily. FBS & PPBS after 1 month.",
+      "items": [
+        { "rawText": "Tab. Telma 40  1-0-0  x 1 month", "brandRead": "Telma 40", "matchedBillIndex": 0, "pattern": "1-0-0", "frequencyCode": "OD", "food": "any", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.96, "dose": 0.94, "duration": 0.9 } },
+        { "rawText": "Tab. Glycomet-GP 1  1-0-1  x 1 month  AC", "brandRead": "Glycomet-GP 1", "matchedBillIndex": 1, "pattern": "1-0-1", "frequencyCode": "BD", "food": "before", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.64, "dose": 0.9, "duration": 0.9 }, "note": "Strength digit smudged: could be GP 1 or GP 2 — the bill says GP 1" },
+        { "rawText": "Tab. Atorva 10  0-0-1  x 1 month  HS", "brandRead": "Atorva 10", "matchedBillIndex": 2, "pattern": "0-0-1", "frequencyCode": "HS", "food": "any", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.93, "dose": 0.92, "duration": 0.9 } },
+        { "rawText": "Tab. Ecosprin 75  0-1-0  x 1 month  PC", "brandRead": "Ecosprin 75", "matchedBillIndex": 3, "pattern": "0-1-0", "frequencyCode": "OD", "food": "after", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.92, "dose": 0.9, "duration": 0.9 } }
+      ]
+    }
+  },
+  {
+    "id": "case3-janaushadhi",
+    "title": "Jan Aushadhi generic equivalence",
+    "subtitle": "Branded prescription · filled with Jan Aushadhi generics",
+    "story": "A 72-year-old's branded prescription was filled at a Jan Aushadhi Kendra. DoseVeda proves each generic has exactly the same salt and strength as the brand the doctor wrote, shows the saving, and checks the thyroid–calcium 4-hour gap.",
+    "tags": ["Generic substitution", "Savings", "Thyroid", "Interaction spacing"],
+    "images": { "bill": "/samples/case3-bill.png", "rx": "/samples/case3-rx.png" },
+    "patient": { "name": "Kamala Demo", "age": 72, "sex": "F", "phone": "9800000003" },
+    "doctor": {
+      "name": "Dr. A. K. Sample",
+      "qualification": "MBBS, MD (Medicine)",
+      "regNo": "WBMC/SAMPLE/0000",
+      "clinic": "Sample Senior Care Clinic",
+      "address": "Sample Road, Kolkata 700001",
+      "phone": "9800000030"
+    },
+    "pharmacy": {
+      "name": "JAN AUSHADHI KENDRA - DEMO STORE",
+      "address": "Kendra Code DEMO-0000, Sample Road, Kolkata 700001",
+      "gstin": "19AAAAA0000A1Z5",
+      "dlNo": "SAMPLE/DL/20/0003",
+      "phone": "9800000033",
+      "billNo": "JAK/DEMO/2231",
+      "date": "09/12/2026"
+    },
+    "billItems": [
+      { "printed": "[212] PANTOPRAZOLE GR TAB IP 40MG", "batch": "PZ2611", "exp": "10/27", "qty": 30, "rate": 1.30 },
+      { "printed": "[264] AMLODIPINE TAB IP 5MG", "batch": "AM5520", "exp": "01/28", "qty": 30, "rate": 0.40 },
+      { "printed": "[1221] THYROXINE SODIUM TAB IP 50MCG", "batch": "TX0150", "exp": "07/27", "qty": 100, "rate": 0.60 },
+      { "printed": "[220] CALCIUM 500MG + VIT D3 250IU TAB", "batch": "CD2250", "exp": "08/27", "qty": 30, "rate": 2.40 }
+    ],
+    "rxLines": [
+      { "text": "Tab. Pantocid 40", "sig": "1 - 0 - 0", "duration": "x 30 days", "note": "before breakfast" },
+      { "text": "Tab. Amlokind 5", "sig": "1 - 0 - 0", "duration": "x 30 days", "note": "" },
+      { "text": "Tab. Thyronorm 50 mcg", "sig": "1 - 0 - 0", "duration": "x 30 days", "note": "empty stomach, early morning" },
+      { "text": "Tab. Shelcal 500", "sig": "0 - 1 - 0", "duration": "x 30 days", "note": "after lunch" }
+    ],
+    "rxAdvice": "Check BP and TSH after 1 month. Generic substitution permitted.",
+    "precomputedBillOcr": "JAN AUSHADHI KENDRA - DEMO STORE\n** SYNTHETIC SAMPLE - NOT ISSUED BY PMBI **\nKendra Code DEMO-0000, Sample Road, Kolkata 700001\nPh: 9800000033  GSTIN: 19AAAAA0000A1Z5\nDL No: SAMPLE/DL/20/0003\nBill No: JAK/DEMO/2231   Date: 09/12/2026\nPatient: Kamala Demo  Ph: 9800000003\nDr. A. K. Sample  Reg No: WBMC/SAMPLE/0000\n----------------------------------------------------\nSN ITEM                                  BATCH  EXP   QTY  RATE  AMT\n1 [212] PANT0PRAZOLE GR TAB IP 40MG      PZ2611 10/27  30  1.30  39.00\n2 [264] AMLODIPINE TAB IP 5MG            AM5520 01/28  30  0.40  12.00\n3 [1221] THYROXINE SODIUM TAB IP 50MCG   TX0150 07/27 100  0.60  60.00\n4 [220] CALCIUM 500MG + VIT D3 250IU TAB CD2250 08/27  30  2.40  72.00\n----------------------------------------------------\nTOTAL (MRP incl. GST)                         183.00\nYou saved with Jan Aushadhi generics!",
+    "precomputedRxRead": {
+      "model": "pre-computed demo read",
+      "advice": "Check BP and TSH after 1 month. Generic substitution permitted.",
+      "items": [
+        { "rawText": "Tab. Pantocid 40  1-0-0  x 30 days  before breakfast", "brandRead": "Pantocid 40", "matchedBillIndex": 0, "pattern": "1-0-0", "frequencyCode": "OD", "food": "before", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.93, "dose": 0.92, "duration": 0.92 } },
+        { "rawText": "Tab. Amlokind 5  1-0-0  x 30 days", "brandRead": "Amlokind 5", "matchedBillIndex": 1, "pattern": "1-0-0", "frequencyCode": "OD", "food": "any", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.9, "dose": 0.93, "duration": 0.92 } },
+        { "rawText": "Tab. Thyronorm 50 mcg  1-0-0  x 30 days  empty stomach, early morning", "brandRead": "Thyronorm 50 mcg", "matchedBillIndex": 2, "pattern": "1-0-0", "frequencyCode": "OD", "food": "empty", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.91, "dose": 0.9, "duration": 0.9 } },
+        { "rawText": "Tab. Shelcal 500  0-1-0  x 30 days  after lunch", "brandRead": "Shelcal 500", "matchedBillIndex": 3, "pattern": "0-1-0", "frequencyCode": "OD", "food": "after", "durationDays": 30, "sos": false, "maxPerDay": null, "confidence": { "brand": 0.92, "dose": 0.9, "duration": 0.9 } }
+      ]
+    }
+  }
+]

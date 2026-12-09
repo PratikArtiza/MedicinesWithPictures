@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * High-contrast, accessible medical palette. System fonts are used on purpose:
+ * no network font fetch at build time (works offline / on NIC servers), and
+ * Android/iOS/Windows ship Noto / native fonts for all Indian scripts.
+ */
+@theme inline {
+  --color-brand-50: #eef7fa;
+  --color-brand-100: #d5ecf3;
+  --color-brand-600: #0f6f8f;
+  --color-brand-700: #0f5e7a;
+  --color-brand-900: #0b3646;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari",
+    "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu", "Nirmala UI", "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root {
+  color-scheme: light;
+  --guide-scale: 1;
+}
+
+body {
+  background: #f6f8f9;
+  color: #0f172a;
+  font-family: var(--font-sans);
+}
+
+.guide-scale {
+  font-size: calc(1rem * var(--guide-scale));
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid #0f6f8f;
+  outline-offset: 2px;
+}

@@ -1,0 +1,57 @@
+# DoseVeda — sovereign, fully self-hosted stack.
+#
+# Demo only (no AI, runs anywhere):
+#   docker compose up --build
+#
+# With a self-hosted vision model (Ollama) — no data leaves your server:
+#   AI_PROVIDER=ollama docker compose --profile ai up --build
+#   (first run downloads the model; see docs/DEPLOYMENT_GUIDE.md for GPU setup)
+
+services:
+  doseveda:
+    build: .
+    image: doseveda:latest
+    ports:
+      - "${DOSEVEDA_PORT:-3000}:3000"
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5vl:7b}
+      AI_CROSSCHECK_MODEL: ${AI_CROSSCHECK_MODEL:-}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-120000}
+    restart: unless-stopped
+
+  ollama:
+    profiles: ["ai"]
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+    # Uncomment for NVIDIA GPUs (requires the NVIDIA Container Toolkit):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # One-shot helper that downloads the vision model(s) into the shared volume.
+  ollama-pull:
+    profiles: ["ai"]
+    image: ollama/ollama:latest
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        sleep 5
+        ollama pull ${OLLAMA_MODEL:-qwen2.5vl:7b}
+        if [ -n "${AI_CROSSCHECK_MODEL:-}" ]; then ollama pull ${AI_CROSSCHECK_MODEL}; fi
+    restart: "no"
+
+volumes:
+  ollama-models:
