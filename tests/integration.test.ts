@@ -174,7 +174,7 @@ describe("multilingual content completeness", () => {
 
   it("every sample case references images and known drugs", () => {
     for (const c of sampleCases) {
-      expect(c.images.bill).toMatch(/\.png$/);
+      expect(c.images.bill).toMatch(/\.(png|jpe?g)$/);
       const bill = parseBillText(c.precomputedBillOcr);
       expect(bill.lines.every((l) => localRegistry.get(l.drugId))).toBe(true);
     }

@@ -1,4 +1,4 @@
-import { bestMatch } from "./fuzzy";
+import { bestMatch, similarity } from "./fuzzy";
 import { localRegistry, type DrugRegistry } from "./registry";
 import type { BillLine } from "./types";
 
@@ -29,15 +29,66 @@ function tokenize(line: string): string[] {
   return line.trim().split(/\s+/).filter(Boolean);
 }
 
+const hasAmounts = (line: string) => {
+  const toks = tokenize(line.toUpperCase());
+  return toks.some((t) => EXPIRY.test(t)) || toks.filter((t) => DECIMAL.test(t)).length >= 2;
+};
+const startsWithSerial = (line: string) => /^\s*\d{1,3}[.)]?\s/.test(line);
+const lettersBeforeNumbers = (line: string) => {
+  const toks = tokenize(line.toUpperCase());
+  const idx = toks.findIndex((t) => EXPIRY.test(t) || DECIMAL.test(t));
+  return toks.slice(0, Math.max(0, idx - 1)).join("").replace(/[^A-Z]/g, "").length;
+};
+
+/**
+ * Narrow thermal bills often wrap long item names: the name sits on one line
+ * and batch / expiry / qty / amounts on the next. Join such pairs.
+ */
+function joinWrappedRows(lines: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const next = lines[i + 1];
+    const looksLikeName = (startsWithSerial(line) || JA_CODE.test(line)) && !hasAmounts(line) && !HEADER_HINT.test(line);
+    if (looksLikeName && next && hasAmounts(next) && !startsWithSerial(next) && !JA_CODE.test(next) && lettersBeforeNumbers(next) <= 2) {
+      out.push(`${line} ${next}`);
+      i++;
+    } else {
+      out.push(line);
+    }
+  }
+  return out;
+}
+
+/** OCR often adds or drops a digit in printed Jan Aushadhi codes, e.g. [220] → [2203]. */
+function janAushadhiByCode(code: string, name: string, registry: DrugRegistry) {
+  const exact = registry.byJanAushadhiCode(code);
+  if (exact) return { drug: exact, score: 1 };
+  const candidates = registry
+    .all()
+    .filter((d) => d.isJanAushadhi && d.janAushadhi)
+    .filter((d) => {
+      const c = d.janAushadhi!.code;
+      return Math.abs(c.length - code.length) <= 1 && (code.startsWith(c) || c.startsWith(code));
+    })
+    .map((d) => ({ drug: d, score: Math.max(...[d.brand, ...d.aliases].map((a) => similarity(name, a))) }))
+    .filter((x) => x.score >= 0.45)
+    .sort((a, b) => b.score - a.score);
+  return candidates[0] ? { drug: candidates[0].drug, score: Math.max(0.8, candidates[0].score) } : null;
+}
+
 export function parseBillText(text: string, registry: DrugRegistry = localRegistry): ParsedBill {
   const lines: BillLine[] = [];
   let total: number | null = null;
   const drugs = registry.all();
+  const rows = joinWrappedRows(
+    text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean),
+  );
 
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line) continue;
-
+  for (const line of rows) {
     const totalMatch = line.match(/TOTAL[^\d]*(\d+(?:\.\d{1,2})?)\s*$/i);
     if (totalMatch) {
       total = Number(totalMatch[1]);
@@ -45,11 +96,14 @@ export function parseBillText(text: string, registry: DrugRegistry = localRegist
     }
 
     const tokens = tokenize(line.toUpperCase());
-    // Item rows start with a serial number.
-    if (tokens.length < 3 || !/^\d{1,3}[.)]?$/.test(tokens[0])) continue;
+    if (tokens.length < 3) continue;
     if (HEADER_HINT.test(line)) continue;
+    // Item rows start with a serial number — or, when OCR garbles it, carry a Jan Aushadhi code.
+    const serial = /^\d{1,3}[.)]?$/.test(tokens[0]);
+    const jaCodeIdx = tokens.findIndex((t) => JA_CODE.test(t));
+    if (!serial && !(jaCodeIdx >= 0 && jaCodeIdx <= 1)) continue;
 
-    const body = tokens.slice(1);
+    const body = serial ? tokens.slice(1) : tokens.slice(jaCodeIdx);
     const expIdx = body.findIndex((t) => EXPIRY.test(t));
     const decimals = body.map((t, i) => (DECIMAL.test(t) ? i : -1)).filter((i) => i >= 0);
     if (expIdx < 0 && decimals.length < 2) continue;
@@ -103,10 +157,10 @@ export function parseBillText(text: string, registry: DrugRegistry = localRegist
     let score = 0;
     let lookAlikeId: string | null = null;
 
-    const jaDrug = jaCode ? registry.byJanAushadhiCode(jaCode) : undefined;
+    const jaDrug = jaCode ? janAushadhiByCode(jaCode, name, registry) : null;
     if (jaDrug) {
-      drugId = jaDrug.id;
-      score = 1;
+      drugId = jaDrug.drug.id;
+      score = jaDrug.score;
     } else {
       const m = bestMatch(name, drugs);
       drugId = m.drug?.id ?? null;

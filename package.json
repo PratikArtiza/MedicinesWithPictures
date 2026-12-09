@@ -13,6 +13,8 @@
     "photos:index": "node scripts/index-pill-photos.mjs"
   },
   "dependencies": {
+    "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "react": "19.3.1",
@@ -21,10 +23,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@expo-google-fonts/caveat": "^0.4.2",
+    "@expo-google-fonts/cedarville-cursive": "^0.4.1",
     "@expo-google-fonts/courier-prime": "^0.4.1",
+    "@expo-google-fonts/dawning-of-a-new-day": "^0.4.1",
+    "@expo-google-fonts/homemade-apple": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",
-    "@expo-google-fonts/kalam": "^0.4.1",
+    "@expo-google-fonts/la-belle-aurore": "^0.4.1",
+    "@expo-google-fonts/reenie-beanie": "^0.4.1",
     "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",

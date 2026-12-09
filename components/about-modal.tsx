@@ -50,10 +50,10 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
             two, and gives the patient a visual medicine guide in their own language.
           </p>
           <ol className="list-decimal space-y-1 pl-5">
-            <li><b>Capture</b> the bill and the prescription (or pick a sample case).</li>
-            <li><b>Read the bill</b> on the device, mask personal data, match medicines to the drug registry.</li>
-            <li><b>Cross-check</b> dose, duration and quantity; the patient or pharmacist confirms anything uncertain.</li>
-            <li><b>Output</b> a multilingual patient guide and an ABDM-style FHIR record.</li>
+            <li><b>Upload</b> a photo of the prescription and the pharmacy bill (or pick a sample case).</li>
+            <li><b>Read the bill</b> on the device and match each medicine to the drug registry.</li>
+            <li><b>Pharmacist check:</b> doses, quantities and substitutions are cross-checked; anything uncertain is confirmed with one tap.</li>
+            <li><b>Medicine sheet:</b> a picture of each medicine, when to take it and what it is for — download as PDF or print, in 6 languages. An ABDM-style FHIR record is available too.</li>
           </ol>
         </Section>
 

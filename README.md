@@ -1,14 +1,20 @@
 # DoseVeda — know your medicines, every dose, in your language
 
-**DoseVeda** is an open-source prototype of a **receipt-assisted prescription reader** and **multilingual patient medicine guide** for India. It reads the printed pharmacy bill, uses it to make sense of the doctor's handwritten prescription, checks the two against each other, and gives the patient a simple picture-based guide that says *what each medicine is for, when to take it, and what to watch out for*. The guide is available in English, हिंदी, বাংলা, தமிழ், తెలుగు and मराठी.
+**DoseVeda** is an open-source prototype that turns a **photo of a doctor's prescription and the pharmacy bill** into a **simple, printable medicine sheet**. The sheet shows a picture of each medicine, when to take it (morning / afternoon / night, before or after food, for how many days) and one or two plain lines about what it is for. It can be **downloaded as a PDF** in English, हिंदी, বাংলা, தமிழ், తెలుగు or मराठी.
+
+The intended user is a **pharmacist at the counter** (or a family member at home). Upload the two photos, check anything highlighted, attach a photo of the actual strip if you like, then print or download the sheet and hand it to the patient.
 
 **▶ Live demo (runs in your browser, no AI, synthetic data): <https://pratikartiza.github.io/MedicinesWithPictures/>**
 
 > ⚠️ **Prototype — not a medical device.** The sample data is synthetic, and drug information is an unverified draft that needs review by a pharmacist. DoseVeda helps people follow their doctor's advice; it never replaces it.
 
-| Capture | Read bill (on-device OCR + privacy) | Cross-check & confirm | Patient guide (हिंदी) |
-|---|---|---|---|
-| ![Capture](docs/screenshots/1-capture.png) | ![Bill](docs/screenshots/2-bill.png) | ![Cross-check](docs/screenshots/3-confirm.png) | ![Guide](docs/screenshots/4-guide-hi.png) |
+| 1 · Upload prescription + bill | 2 · Pharmacist check + sheet preview |
+|---|---|
+| ![Upload](docs/screenshots/1-home.png) | ![Pharmacist check](docs/screenshots/2-pharmacist-check.png) |
+
+| 3 · Downloaded PDF (हिंदी) | Jan Aushadhi generics, with savings | On a phone |
+|---|---|---|
+| ![PDF in Hindi](docs/screenshots/3-pdf-hindi.png) | ![PDF Jan Aushadhi](docs/screenshots/4-pdf-janaushadhi.png) | ![Mobile](docs/screenshots/5-mobile.png) |
 
 ---
 
@@ -24,26 +30,30 @@
 
 ```mermaid
 flowchart LR
-  A[1 · Capture<br/>bill + prescription] --> B[2 · Read bill on device<br/>OCR · DPDP redaction · registry match]
-  B --> C[3 · Cross-check<br/>AI or manual read · rules · human confirms]
-  C --> D1[4a · Patient guide<br/>6 languages · print · WhatsApp · read aloud]
-  C --> D2[4b · FHIR R4 PrescriptionRecord<br/>ABDM / ABHA ready]
+  A[Upload<br/>prescription + bill photos] --> B[Bill read on the device<br/>OCR · registry match]
+  B --> C[Pharmacist check<br/>AI or manual dose · safety rules · one-tap confirm]
+  C --> D[Medicine sheet<br/>pictures · doses · brief info · 6 languages<br/>Download PDF / Print]
 ```
 
-1. **Capture.** Upload a printed pharmacy bill and a prescription, or pick one of 3 built-in sample cases.
-2. **Read the bill.** OCR runs in the browser (Tesseract.js), or the demo uses pre-computed OCR. The **DPDP redaction** toggle masks patient name, phone, GSTIN, doctor and registration numbers. Fuzzy matching corrects thermal-print noise (`AUGMNTN` → Augmentin, `D0LO` → Dolo), and Jan Aushadhi codes like `[212]` are matched exactly.
-3. **Cross-check.** The handwritten prescription is read by a **self-hosted** vision model, grounded by the bill. With no AI configured, the patient or pharmacist picks doses from menus instead. Deterministic rules then flag:
-   - quantity gaps (with "you will run out on day 6")
-   - strength mismatches and different medicines
+1. **Upload.** Add a photo of the prescription and of the pharmacy bill, or pick one of 3 built-in sample cases.
+2. **Read the bill.** OCR runs in the browser (Tesseract.js). Fuzzy matching corrects thermal-print noise (`AUGMNTN` → Augmentin, `D0LO` → Dolo), joins item names that wrap onto two lines, and matches Jan Aushadhi codes like `[212]`, even when OCR garbles a digit.
+3. **Pharmacist check.** The handwritten prescription is read by a **self-hosted** vision model, grounded by the bill. With no AI configured, the pharmacist sets each dose from simple menus while viewing the prescription. Deterministic rules then flag:
+   - quantity gaps ("you will run out on day 6")
+   - strength mismatches
    - generic equivalence
    - look-alike names
    - low-confidence reads
    - thyroid–calcium spacing and duplicate paracetamol
 
-   Anything amber or red needs a one-tap human confirmation.
-4. **Output.**
-   - **Patient guide:** illustrative pill drawing (or your own photo), a morning/afternoon/night timeline with food and bedtime cues, plain-language purpose and cautions, Schedule H notice, cheaper Jan Aushadhi alternative, print / save PDF, WhatsApp share (no personal data) and read-aloud.
-   - **HL7 FHIR R4 document Bundle** shaped after the ABDM **PrescriptionRecord** profile (Composition, SNOMED CT `440545006`).
+   Anything amber or red needs a tick before the sheet can be downloaded. Medicines can be added or removed, and a **photo of the actual strip** can be attached to each one.
+4. **Medicine sheet.** For each medicine the sheet shows:
+   - a picture (the pharmacist's photo, or a rendered illustrative drawing)
+   - name and composition
+   - a morning / afternoon / night dose strip with food and bedtime cues, and the duration
+   - one line on what it is for plus the key caution
+   - a Schedule H notice and the generic or Jan Aushadhi note
+
+   **Download PDF** produces a real A4 file with Indian scripts rendered correctly, and **Print** uses the browser. An **ABDM-style HL7 FHIR R4 PrescriptionRecord** can be downloaded from "Technical details".
 
 ### Works without AI and gets better with self-hosted AI
 
@@ -64,11 +74,13 @@ Safety logic never depends on AI. AI only *proposes* a reading, and a human conf
 | **2 · Chronic diabetes & cardiac care** | Telma 40, Glycomet-GP 1 (before food, smudged strength digit), Atorva 10 (bedtime), Ecosprin 75 (after lunch, 28 billed for a 30-day month). |
 | **3 · Jan Aushadhi generic equivalence** | Pantocid / Amlokind / Thyronorm / Shelcal filled with PMBJP generics (codes 212, 264, 1221, 220). Shows salt-by-salt equivalence, the saving (illustrative prices) and the thyroid–calcium 4-hour gap. |
 
-| Jan Aushadhi equivalence & savings | ABDM-style FHIR record |
+| Sample prescription (synthetic) | Sample bill (synthetic) |
 |---|---|
-| ![Jan Aushadhi](docs/screenshots/6-janaushadhi.png) | ![FHIR](docs/screenshots/5-fhir.png) |
+| ![Sample prescription](public/samples/case1-rx.jpg) | ![Sample bill](public/samples/case1-bill.jpg) |
 
-The bills and prescriptions are **generated by a script**. Pharmacy, doctor and patient are fictional, and every image is watermarked "SYNTHETIC SAMPLE". Real Indian brand names are used only to identify the medicines.
+The bills and prescriptions are **generated by a script** (`npm run generate:samples`) to look like phone photos of real paper. The prescription has ballpoint handwriting on a printed pad, and the bill is a torn, folded thermal receipt. Pharmacy, doctor and patient are fictional, and every image carries a "SPECIMEN" stamp and a faint "SYNTHETIC SAMPLE" watermark. Real prescriptions from the internet are deliberately **not** used, because they contain real people's health data and belong to their owners. Real Indian brand names are used only to identify the medicines.
+
+Tested with real Tesseract OCR: all 12 medicines on the three sample bill photos are recognised with the correct quantities.
 
 ## Quick start
 
@@ -82,12 +94,12 @@ cp .env.example .env.local   # optional — defaults work without it
 npm run dev                  # http://localhost:3000
 ```
 
-Pick a sample case and click through the 4 steps. You don't need any API key.
+Upload a prescription and bill photo, or pick a sample case. You don't need any API key.
 
 Other commands:
 
 ```bash
-npm test                  # 40+ unit & integration tests (engine, AI adapters, FHIR, i18n, BHASHINI)
+npm test                  # unit & integration tests (engine, OCR parsing, AI adapters, FHIR, i18n, BHASHINI)
 npm run typecheck         # TypeScript
 npm run lint              # ESLint
 npm run build && npm start   # production build
@@ -122,7 +134,7 @@ You can also use any **OpenAI-compatible** server you host (vLLM, LM Studio, lla
 app/                      Next.js App Router (UI + API routes)
   api/read-prescription   POST — grounded prescription read (mock / Ollama / OpenAI-compatible)
   api/ai-status           GET  — which reader is configured (no secrets)
-components/               UI: 4-step flow, PillVisual (parametric SVG), guide card, FHIR panel, About modal
+components/               UI: upload screen, pharmacist check panel, printable medicine sheet, PillVisual (rendered SVG), About modal
 config/app.ts             Product name, author, version — rename the product here
 data/indian_drugs.json    Sample registry: 24 medicines, 18 salts, 6-language patient text (DRAFT)
 data/sample_cases.json    3 clinical sample cases (source of truth for images + demo reads)
@@ -135,6 +147,7 @@ lib/
   fhir.ts                 HL7 FHIR R4 PrescriptionRecord document bundle (ABDM IG shape)
   ai-provider.ts          Pluggable readers + two-reader merge + safe fallback
   ai/                     Grounded prompt, strict zod schema for model output
+  client/pdf.ts           A4 PDF export (browser-rendered, Indian scripts shaped correctly)
   translation/            Translation/TTS seam + BHASHINI (ULCA) adapter
   i18n.ts                 Patient-facing strings in 6 languages (DRAFT)
 scripts/                  Sample image generator, photo indexer

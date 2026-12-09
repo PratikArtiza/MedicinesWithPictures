@@ -222,6 +222,9 @@ export interface SampleCase {
   }[];
   rxLines: { text: string; sig: string; duration: string; note: string }[];
   rxAdvice: string;
+  /** Handwriting font used by the sample generator. */
+  handwriting?: string;
+  rxNotes?: { complaints: string; vitals: string; diagnosis: string };
   precomputedBillOcr: string;
   precomputedRxRead: Omit<RxReadResult, "provider" | "warnings" | "durationMs">;
 }

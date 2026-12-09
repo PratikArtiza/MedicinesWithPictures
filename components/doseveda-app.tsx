@@ -1,126 +1,108 @@
 "use client";
 
-import { Bot, Cpu, Info, Pill as PillIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Check, Download, Info, LoaderCircle, Pill as PillIcon, Printer } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { APP } from "@/config/app";
+import { mockReader } from "@/lib/ai-provider";
 import { parseBillText } from "@/lib/bill-parser";
 import { prepareImage, runBrowserOcr } from "@/lib/client/image";
-import { finalizeItems, reconcile, reconcileBillOnly, summarize, type ReconcileSummary } from "@/lib/crosscheck";
-import { mockReader } from "@/lib/ai-provider";
+import { downloadSheetPdf } from "@/lib/client/pdf";
+import { EMPTY_SCHEDULE } from "@/lib/dosage";
+import { finalizeItems, reconcile, reconcileBillOnly, summarize } from "@/lib/crosscheck";
+import { LANGUAGE_META } from "@/lib/i18n";
 import { compositionLabel, getSampleCase, localRegistry } from "@/lib/registry";
 import { asset, STATIC_DEMO } from "@/lib/runtime";
-import type { BillLine, DoseSchedule, LangCode, ReconciledItem, RxReadResult } from "@/lib/types";
+import { LANGS, type DoseSchedule, type LangCode, type ReconciledItem, type RxReadResult } from "@/lib/types";
 import { AboutModal } from "./about-modal";
-import { StepBill, type OcrSource } from "./step-bill";
-import { StepCapture, type ImageSource } from "./step-capture";
-import { StepConfirm } from "./step-confirm";
-import { StepGuide } from "./step-guide";
-import { cx } from "./ui";
+import { CheckPanel } from "./check-panel";
+import { MedicineSheet, type SheetMeta } from "./medicine-sheet";
+import { Button, cx } from "./ui";
+import { UploadScreen, type ImageSource } from "./upload-screen";
 
-type Step = 1 | 2 | 3 | 4;
+type Phase = "upload" | "working" | "result";
 
 interface AiStatus {
   provider: "mock" | "ollama" | "openai-compatible";
   model: string | null;
-  crossCheckModel: string | null;
-  endpointHost: string | null;
 }
 
-const STEPS: { n: Step; title: string; sub: string }[] = [
-  { n: 1, title: "Capture", sub: "Bill + prescription" },
-  { n: 2, title: "Read bill", sub: "OCR · privacy · registry" },
-  { n: 3, title: "Cross-check", sub: "Confirm doses" },
-  { n: 4, title: "Medicine guide", sub: "6 languages · FHIR" },
-];
-
 const MASK_FRACTION = 0.24;
+const TODAY = () => new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 export function DoseVedaApp() {
-  const [step, setStep] = useState<Step>(1);
-  const [caseId, setCaseId] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("upload");
   const [billImg, setBillImg] = useState<ImageSource | null>(null);
   const [rxImg, setRxImg] = useState<ImageSource | null>(null);
   const [billText, setBillText] = useState("");
-  const [ocrSource, setOcrSource] = useState<OcrSource | null>(null);
-  const [ocrProgress, setOcrProgress] = useState<{ p: number; status: string } | null>(null);
-  const [redact, setRedact] = useState(true);
-  const [maskHeader, setMaskHeader] = useState(true);
-  const [rxPreview, setRxPreview] = useState<string | null>(null);
-  const [rxRead, setRxRead] = useState<RxReadResult | null>(null);
+  const [progress, setProgress] = useState<string[]>([]);
+  const [read, setRead] = useState<RxReadResult | null>(null);
   const [items, setItems] = useState<ReconciledItem[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const [meta, setMeta] = useState<SheetMeta>({ patientName: "", pharmacyName: "", date: "" });
   const [lang, setLang] = useState<LangCode>("en");
+  const [error, setError] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [ai, setAi] = useState<AiStatus | null>(
-    STATIC_DEMO ? { provider: "mock", model: null, crossCheckModel: null, endpointHost: null } : null,
-  );
+  const [ai, setAi] = useState<AiStatus | null>(STATIC_DEMO ? { provider: "mock", model: null } : null);
+  const pdfRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (STATIC_DEMO) return;
     fetch(asset("/api/ai-status"))
       .then((r) => r.json())
       .then(setAi)
-      .catch(() => setAi({ provider: "mock", model: null, crossCheckModel: null, endpointHost: null }));
+      .catch(() => setAi({ provider: "mock", model: null }));
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
+    window.scrollTo({ top: 0 });
+  }, [phase]);
 
-  const billLines: BillLine[] = useMemo(() => (billText ? parseBillText(billText).lines : []), [billText]);
-  const summary: ReconcileSummary | null = useMemo(() => (items.length ? summarize(items) : null), [items]);
+  const summary = useMemo(() => (items.length ? summarize(items) : null), [items]);
+  const pending = items.filter((i) => i.needsConfirmation && !i.confirmed).length;
+  const sheetItems = items.filter((i) => i.drugId);
 
-  const reset = useCallback(() => {
-    setStep(1);
-    setCaseId(null);
+  function reset() {
+    setPhase("upload");
     setBillImg(null);
     setRxImg(null);
     setBillText("");
-    setOcrSource(null);
-    setRxRead(null);
-    setRxPreview(null);
+    setRead(null);
     setItems([]);
+    setPhotos({});
+    setMeta({ patientName: "", pharmacyName: "", date: "" });
     setError(null);
-  }, []);
-
-  function loadSample(id: string) {
-    const c = getSampleCase(id);
-    if (!c) return;
-    setCaseId(id);
-    setBillImg({ url: asset(c.images.bill), name: `${c.title} — bill (synthetic)` });
-    setRxImg({ url: asset(c.images.rx), name: `${c.title} — prescription (synthetic)` });
-    setBillText(c.precomputedBillOcr);
-    setOcrSource("precomputed");
-    setRxRead(null);
-    setRxPreview(null);
-    setItems([]);
-    setError(null);
-    setStep(2);
   }
 
-  async function liveOcr() {
-    if (!billImg) return;
+  async function run(source: { caseId: string | null; bill: ImageSource; rx: ImageSource | null; precomputedText?: string }) {
+    setPhase("working");
     setError(null);
-    setOcrProgress({ p: 0, status: "starting" });
+    setProgress([]);
+    const log = (s: string) => setProgress((p) => [...p, s]);
     try {
-      const text = await runBrowserOcr(billImg.url, (p, status) => setOcrProgress({ p, status }));
+      // 1. Bill → text (on this device)
+      let text = source.precomputedText ?? "";
+      if (!text) {
+        log("Reading the bill on this device…");
+        try {
+          text = await runBrowserOcr(source.bill.url);
+        } catch {
+          text = "";
+        }
+      } else {
+        log("Reading the bill…");
+      }
       setBillText(text);
-      setOcrSource("live");
-    } catch (e) {
-      setError(
-        `Live OCR could not run (${e instanceof Error ? e.message : "unknown error"}). Tesseract.js downloads its engine and language data on first use — check the internet connection or self-host them (see docs/DEPLOYMENT_GUIDE.md).`,
+      const lines = parseBillText(text).lines;
+      log(
+        lines.length
+          ? `Found ${lines.length} medicine${lines.length > 1 ? "s" : ""} on the bill`
+          : "No medicines found on the bill — you can add them by name",
       );
-    } finally {
-      setOcrProgress(null);
-    }
-  }
 
-  async function readAndCrossCheck() {
-    setBusy(true);
-    setError(null);
-    try {
-      const hints = billLines.map((l) => {
+      // 2. Prescription
+      const provider = ai?.provider ?? "mock";
+      const hints = lines.map((l) => {
         const d = localRegistry.get(l.drugId);
         return {
           index: l.index,
@@ -130,202 +112,232 @@ export function DoseVedaApp() {
           qty: l.qty,
         };
       });
-      const provider = ai?.provider ?? "mock";
-      let imageBase64: string | null = null;
-      let mimeType: string | null = null;
-      if (rxImg && provider !== "mock") {
-        const prepared = await prepareImage(rxImg.url, { maskTopFraction: maskHeader ? MASK_FRACTION : 0 });
-        imageBase64 = prepared.base64;
-        mimeType = prepared.mimeType;
-        setRxPreview(maskHeader ? prepared.dataUrl : null);
-      } else if (rxImg && maskHeader) {
-        setRxPreview((await prepareImage(rxImg.url, { maskTopFraction: MASK_FRACTION })).dataUrl);
-      } else {
-        setRxPreview(null);
-      }
-      let read: RxReadResult;
-      if (STATIC_DEMO) {
-        // Static GitHub Pages demo: no server — run the offline reader in the browser.
-        read = await mockReader.read({ caseId, billHints: hints });
-      } else {
+      let rxRead: RxReadResult;
+      if (!STATIC_DEMO && provider !== "mock" && source.rx) {
+        log("Reading the handwriting with the self-hosted AI…");
+        const prepared = await prepareImage(source.rx.url, { maskTopFraction: MASK_FRACTION });
         const res = await fetch(asset("/api/read-prescription"), {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ caseId, imageBase64, mimeType, billHints: hints }),
+          body: JSON.stringify({ caseId: source.caseId, imageBase64: prepared.base64, mimeType: prepared.mimeType, billHints: hints }),
         });
         if (!res.ok) throw new Error(`Server responded ${res.status}`);
-        read = (await res.json()) as RxReadResult;
+        rxRead = (await res.json()) as RxReadResult;
+      } else {
+        log(source.caseId ? "Reading the prescription…" : "No AI connected — the pharmacist sets the doses");
+        rxRead = await mockReader.read({ caseId: source.caseId, billHints: hints });
       }
-      setRxRead(read);
-      const result =
-        read.requiresManualEntry || read.items.length === 0 ? reconcileBillOnly(billLines) : reconcile(billLines, read);
+      setRead(rxRead);
+
+      // 3. Cross-check
+      log("Checking doses and quantities…");
+      const result = rxRead.requiresManualEntry || rxRead.items.length === 0 ? reconcileBillOnly(lines) : reconcile(lines, rxRead);
       setItems(result.items);
-      setStep(3);
+      setPhotos({});
+      setMeta((m) => ({ ...m, date: getSampleCase(source.caseId)?.pharmacy.date ?? TODAY() }));
+      setPhase("result");
     } catch (e) {
-      setError(`Could not read the prescription: ${e instanceof Error ? e.message : String(e)}`);
-    } finally {
-      setBusy(false);
+      setError(`Something went wrong: ${e instanceof Error ? e.message : String(e)}`);
+      setPhase("upload");
     }
   }
 
-  function editSchedule(key: string, s: DoseSchedule) {
+  function runSample(id: string) {
+    const c = getSampleCase(id);
+    if (!c) return;
+    const bill = { url: asset(c.images.bill), name: `${c.title} — bill` };
+    const rx = { url: asset(c.images.rx), name: `${c.title} — prescription` };
+    setBillImg(bill);
+    setRxImg(rx);
+    void run({ caseId: id, bill, rx, precomputedText: c.precomputedBillOcr });
+  }
+
+  function reparse(text: string) {
+    setBillText(text);
+    const lines = parseBillText(text).lines;
+    const result = read && !read.requiresManualEntry && read.items.length ? reconcile(lines, read) : reconcileBillOnly(lines);
+    setItems(result.items);
+  }
+
+  function edit(key: string, s: DoseSchedule) {
     setItems((prev) => finalizeItems(prev.map((i) => (i.key === key ? { ...i, schedule: s } : i))));
   }
 
-  function confirmItem(key: string) {
-    setItems((prev) => prev.map((i) => (i.key === key ? { ...i, confirmed: true } : i)));
+  function addMedicine(drugId: string) {
+    setItems((prev) =>
+      finalizeItems([
+        ...prev,
+        {
+          key: `added-${Date.now()}`,
+          prescribed: null,
+          dispensed: null,
+          drugId,
+          schedule: { ...EMPTY_SCHEDULE },
+          billedQty: null,
+          expectedQty: null,
+          runsOutOnDay: null,
+          flags: [],
+          status: "ok",
+          needsConfirmation: false,
+          confirmed: false,
+        },
+      ]),
+    );
+  }
+
+  async function downloadPdf() {
+    if (!pdfRef.current) return;
+    setPdfBusy(true);
+    setError(null);
+    try {
+      const base = (meta.patientName || "medicine-sheet").replace(/[^\p{L}\p{N} _-]/gu, "").trim().replace(/\s+/g, "-");
+      await downloadSheetPdf(pdfRef.current, `${base || "medicine-sheet"}-${lang}.pdf`);
+    } catch (e) {
+      console.error(e);
+      setError("Could not create the PDF on this device. Use Print → Save as PDF instead.");
+    } finally {
+      setPdfBusy(false);
+    }
   }
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+      <header className="border-b border-slate-200 bg-white print:hidden">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <button type="button" onClick={reset} className="flex items-center gap-2" aria-label={`${APP.name} home`}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
               <PillIcon className="h-5 w-5" aria-hidden />
             </span>
-            <span className="text-left">
-              <span className="block text-lg font-extrabold leading-tight text-brand-900">{APP.name}</span>
-              <span className="block text-xs text-slate-600">{APP.tagline}</span>
-            </span>
+            <span className="text-lg font-extrabold text-brand-900">{APP.name}</span>
           </button>
-          <div className="ml-auto flex items-center gap-2">
-            <span
-              className={cx(
-                "hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 sm:inline-flex",
-                ai?.provider === "mock" || !ai ? "bg-slate-50 text-slate-700 ring-slate-200" : "bg-emerald-50 text-emerald-800 ring-emerald-200",
-              )}
-              title="Configured with AI_PROVIDER in .env"
-            >
-              {ai?.provider === "mock" || !ai ? <Cpu className="h-3.5 w-3.5" aria-hidden /> : <Bot className="h-3.5 w-3.5" aria-hidden />}
-              {STATIC_DEMO
-                ? "Static demo · no AI"
-                : ai?.provider === "mock" || !ai
-                ? "AI: off · rules + demo reads"
-                : `AI: ${ai.provider} · ${ai.model}${ai.crossCheckModel ? ` + ${ai.crossCheckModel}` : ""}`}
-            </span>
-            <button
-              type="button"
-              onClick={() => setAboutOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-            >
-              <Info className="h-4 w-4" aria-hidden /> About &amp; Gov integration
-            </button>
-          </div>
-        </div>
-        <div className="bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
-          Prototype for demonstration · synthetic sample data · not a medical device — always follow your doctor and
-          pharmacist.{STATIC_DEMO && " This online demo runs entirely in your browser; AI reading needs a self-hosted deployment."}
+          <span className="hidden text-sm text-slate-500 sm:inline">{APP.tagline}</span>
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+          >
+            <Info className="h-4 w-4" aria-hidden /> About
+          </button>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        <nav aria-label="Progress" className="mb-6 print:hidden">
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {STEPS.map((s) => {
-              const state = s.n === step ? "current" : s.n < step ? "done" : "todo";
-              return (
-                <li
-                  key={s.n}
-                  className={cx(
-                    "rounded-xl px-3 py-2 ring-1",
-                    state === "current" && "bg-brand-700 text-white ring-brand-700",
-                    state === "done" && "bg-brand-50 text-brand-900 ring-brand-100",
-                    state === "todo" && "bg-white text-slate-500 ring-slate-200",
-                  )}
-                  aria-current={state === "current" ? "step" : undefined}
-                >
-                  <span className="block text-xs font-semibold opacity-80">Step {s.n}</span>
-                  <span className="block font-bold">{s.title}</span>
-                  <span className="block text-xs opacity-80">{s.sub}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-
         {error && (
           <div role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200 print:hidden">
             {error}
           </div>
         )}
 
-        {step === 1 && (
-          <StepCapture
-            bill={billImg}
+        {phase === "upload" && (
+          <UploadScreen
             rx={rxImg}
-            onBill={(v) => {
-              setBillImg(v);
-              setCaseId(null);
-            }}
-            onRx={(v) => {
-              setRxImg(v);
-              setCaseId(null);
-            }}
-            onSample={loadSample}
-            onContinue={() => {
-              setBillText("");
-              setOcrSource(null);
-              setStep(2);
-            }}
-          />
-        )}
-
-        {step === 2 && (
-          <StepBill
             bill={billImg}
-            text={billText}
-            source={ocrSource}
-            lines={billLines}
-            ocrProgress={ocrProgress}
-            redact={redact}
-            onRedact={setRedact}
-            onText={(v) => {
-              setBillText(v);
-              setOcrSource("typed");
-            }}
-            onLiveOcr={liveOcr}
-            onBack={() => setStep(1)}
-            onNext={readAndCrossCheck}
-            busy={busy}
+            onRx={setRxImg}
+            onBill={setBillImg}
+            onCreate={() => billImg && run({ caseId: null, bill: billImg, rx: rxImg })}
+            onSample={runSample}
           />
         )}
 
-        {step === 3 && (
-          <StepConfirm
-            rx={rxImg}
-            rxImage={rxImg}
-            rxPreview={rxPreview}
-            maskHeader={maskHeader}
-            onMaskHeader={setMaskHeader}
-            read={rxRead}
-            items={items}
-            onEdit={editSchedule}
-            onConfirm={confirmItem}
-            onConfirmAll={() => setItems((prev) => prev.map((i) => ({ ...i, confirmed: true })))}
-            onBack={() => setStep(2)}
-            onNext={() => setStep(4)}
-            onRetry={readAndCrossCheck}
-          />
+        {phase === "working" && (
+          <div className="mx-auto mt-16 max-w-md rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+            <div className="flex items-center gap-3">
+              <LoaderCircle className="h-6 w-6 animate-spin text-brand-700" aria-hidden />
+              <h2 className="text-lg font-bold">Preparing the medicine sheet…</h2>
+            </div>
+            <ul className="mt-4 space-y-2 text-sm text-slate-700">
+              {progress.map((p) => (
+                <li key={p} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden /> {p}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
-        {step === 4 && (
-          <StepGuide
-            items={items}
-            summary={summary}
-            advice={rxRead?.advice ?? null}
-            lang={lang}
-            onLang={setLang}
-            onBack={() => setStep(3)}
-            onRestart={reset}
-          />
+        {phase === "result" && (
+          <>
+            <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
+              <Button variant="secondary" onClick={reset}>
+                <ArrowLeft className="h-4 w-4" aria-hidden /> New
+              </Button>
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Language">
+                {LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    lang={l}
+                    onClick={() => setLang(l)}
+                    className={cx(
+                      "rounded-full px-3 py-1.5 text-sm font-semibold ring-1",
+                      l === lang ? "bg-brand-700 text-white ring-brand-700" : "bg-white text-slate-800 ring-slate-300 hover:bg-brand-50",
+                    )}
+                  >
+                    {LANGUAGE_META[l].label}
+                  </button>
+                ))}
+              </div>
+              <div className="ml-auto flex gap-2">
+                <Button variant="secondary" onClick={() => window.print()} disabled={pending > 0}>
+                  <Printer className="h-4 w-4" aria-hidden /> Print
+                </Button>
+                <Button onClick={downloadPdf} disabled={pending > 0 || pdfBusy || sheetItems.length === 0}>
+                  {pdfBusy ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
+                  Download PDF
+                </Button>
+              </div>
+              {pending > 0 && (
+                <p className="w-full text-right text-xs font-semibold text-amber-800">
+                  Check {pending} highlighted item{pending > 1 ? "s" : ""} first — then download or print.
+                </p>
+              )}
+            </div>
+
+            <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
+              <aside className="print:hidden">
+                <CheckPanel
+                  items={items}
+                  read={read}
+                  rxImageUrl={rxImg?.url ?? null}
+                  billText={billText}
+                  meta={meta}
+                  photos={photos}
+                  onMeta={setMeta}
+                  onEdit={edit}
+                  onConfirm={(key, v) => setItems((prev) => prev.map((i) => (i.key === key ? { ...i, confirmed: v } : i)))}
+                  onPhoto={(key, url) => setPhotos((p) => ({ ...p, [key]: url }))}
+                  onRemove={(key) => setItems((prev) => finalizeItems(prev.filter((i) => i.key !== key)))}
+                  onAdd={addMedicine}
+                  onReparse={reparse}
+                />
+              </aside>
+              <section aria-label="Medicine sheet preview">
+                <MedicineSheet items={items} lang={lang} photos={photos} meta={meta} savingsInr={summary?.savingsInr ?? 0} />
+              </section>
+            </div>
+
+            {/* Fixed-width copy used for the PDF, so the file looks the same from a phone or a desktop. */}
+            <div aria-hidden className="pointer-events-none fixed left-[-10000px] top-0 w-[794px] print:hidden">
+              <div ref={pdfRef}>
+                <MedicineSheet
+                  items={items}
+                  lang={lang}
+                  photos={photos}
+                  meta={meta}
+                  savingsInr={summary?.savingsInr ?? 0}
+                  className="rounded-none shadow-none ring-0"
+                />
+              </div>
+            </div>
+          </>
         )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500 print:hidden">
-        {APP.name} v{APP.version} · {APP.license} · by {APP.author} ·{" "}
+        {STATIC_DEMO ? "Online demo — runs entirely in your browser. " : ""}Prototype · synthetic sample data · not a medical device ·{" "}
+        {APP.name} v{APP.version} by {APP.author} ·{" "}
         <a href={APP.repo} className="font-semibold text-brand-700 underline" target="_blank" rel="noreferrer">
-          Source on GitHub
+          Source
         </a>
       </footer>
 

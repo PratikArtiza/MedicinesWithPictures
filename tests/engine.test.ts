@@ -111,6 +111,23 @@ describe("bill parsing", () => {
     expect(bill.lines[0].matchScore).toBe(1);
   });
 
+  it("joins wrapped rows and tolerates garbled serials and Jan Aushadhi codes (real OCR output)", () => {
+    const ocr = [
+      "SN ITEM BATCH EXP QTY RATE AMT",
+      "i [212] PANTOPRAZOLE GR TAB IP 40MG",
+      "PZ2611 10/27 30 41.390 39.00",
+      "BR [1221] THYROXINE SODIUM TAB IP 50MCG",
+      "TX0150 07/27 100 0.60 60.00",
+      "BE [2203] CALCIUM 500MG + VIT D3 25010 TAB",
+      "CcD2250 08/27 30 2.40 72.00",
+      "TOTAL (MRP incl. GST) 183.00",
+    ].join("\n");
+    const bill = parseBillText(ocr);
+    expect(bill.lines.map((l) => l.drugId)).toEqual(["ja-212-pantoprazole-40", "ja-1221-thyroxine-50", "ja-220-calcium-d3"]);
+    expect(bill.lines.map((l) => l.qty)).toEqual([30, 100, 30]);
+    expect(bill.total).toBe(183);
+  });
+
   it("handles bills without batch/expiry columns", () => {
     const bill = parseBillText("1 DOLO 650 TAB 15 2.06 30.90");
     expect(bill.lines[0].drugId).toBe("dolo-650");
