@@ -6,7 +6,9 @@ import { APP } from "@/config/app";
 import { parseBillText } from "@/lib/bill-parser";
 import { prepareImage, runBrowserOcr } from "@/lib/client/image";
 import { finalizeItems, reconcile, reconcileBillOnly, summarize, type ReconcileSummary } from "@/lib/crosscheck";
+import { mockReader } from "@/lib/ai-provider";
 import { compositionLabel, getSampleCase, localRegistry } from "@/lib/registry";
+import { asset, STATIC_DEMO } from "@/lib/runtime";
 import type { BillLine, DoseSchedule, LangCode, ReconciledItem, RxReadResult } from "@/lib/types";
 import { AboutModal } from "./about-modal";
 import { StepBill, type OcrSource } from "./step-bill";
@@ -50,10 +52,13 @@ export function DoseVedaApp() {
   const [error, setError] = useState<string | null>(null);
   const [lang, setLang] = useState<LangCode>("en");
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [ai, setAi] = useState<AiStatus | null>(
+    STATIC_DEMO ? { provider: "mock", model: null, crossCheckModel: null, endpointHost: null } : null,
+  );
 
   useEffect(() => {
-    fetch("/api/ai-status")
+    if (STATIC_DEMO) return;
+    fetch(asset("/api/ai-status"))
       .then((r) => r.json())
       .then(setAi)
       .catch(() => setAi({ provider: "mock", model: null, crossCheckModel: null, endpointHost: null }));
@@ -83,8 +88,8 @@ export function DoseVedaApp() {
     const c = getSampleCase(id);
     if (!c) return;
     setCaseId(id);
-    setBillImg({ url: c.images.bill, name: `${c.title} — bill (synthetic)` });
-    setRxImg({ url: c.images.rx, name: `${c.title} — prescription (synthetic)` });
+    setBillImg({ url: asset(c.images.bill), name: `${c.title} — bill (synthetic)` });
+    setRxImg({ url: asset(c.images.rx), name: `${c.title} — prescription (synthetic)` });
     setBillText(c.precomputedBillOcr);
     setOcrSource("precomputed");
     setRxRead(null);
@@ -138,13 +143,19 @@ export function DoseVedaApp() {
       } else {
         setRxPreview(null);
       }
-      const res = await fetch("/api/read-prescription", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ caseId, imageBase64, mimeType, billHints: hints }),
-      });
-      if (!res.ok) throw new Error(`Server responded ${res.status}`);
-      const read = (await res.json()) as RxReadResult;
+      let read: RxReadResult;
+      if (STATIC_DEMO) {
+        // Static GitHub Pages demo: no server — run the offline reader in the browser.
+        read = await mockReader.read({ caseId, billHints: hints });
+      } else {
+        const res = await fetch(asset("/api/read-prescription"), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ caseId, imageBase64, mimeType, billHints: hints }),
+        });
+        if (!res.ok) throw new Error(`Server responded ${res.status}`);
+        read = (await res.json()) as RxReadResult;
+      }
       setRxRead(read);
       const result =
         read.requiresManualEntry || read.items.length === 0 ? reconcileBillOnly(billLines) : reconcile(billLines, read);
@@ -187,7 +198,9 @@ export function DoseVedaApp() {
               title="Configured with AI_PROVIDER in .env"
             >
               {ai?.provider === "mock" || !ai ? <Cpu className="h-3.5 w-3.5" aria-hidden /> : <Bot className="h-3.5 w-3.5" aria-hidden />}
-              {ai?.provider === "mock" || !ai
+              {STATIC_DEMO
+                ? "Static demo · no AI"
+                : ai?.provider === "mock" || !ai
                 ? "AI: off · rules + demo reads"
                 : `AI: ${ai.provider} · ${ai.model}${ai.crossCheckModel ? ` + ${ai.crossCheckModel}` : ""}`}
             </span>
@@ -202,7 +215,7 @@ export function DoseVedaApp() {
         </div>
         <div className="bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
           Prototype for demonstration · synthetic sample data · not a medical device — always follow your doctor and
-          pharmacist.
+          pharmacist.{STATIC_DEMO && " This online demo runs entirely in your browser; AI reading needs a self-hosted deployment."}
         </div>
       </header>
 

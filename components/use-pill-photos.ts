@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { asset } from "@/lib/runtime";
 
 /** Loads public/pill-photos/manifest.json once and shares it between cards. */
 let cache: Promise<Record<string, string>> | null = null;
 
 function loadManifest(): Promise<Record<string, string>> {
-  cache ??= fetch("/pill-photos/manifest.json")
+  cache ??= fetch(asset("/pill-photos/manifest.json"))
     .then((r) => (r.ok ? r.json() : { photos: {} }))
     .then((j: { photos?: Record<string, string> }) => j.photos ?? {})
     .catch(() => ({}));
@@ -19,7 +20,7 @@ export function usePillPhoto(drugId: string | null | undefined): string | null {
     let alive = true;
     if (!drugId) return;
     loadManifest().then((m) => {
-      if (alive) setFile(m[drugId] ? `/pill-photos/${m[drugId]}` : null);
+      if (alive) setFile(m[drugId] ? asset(`/pill-photos/${m[drugId]}`) : null);
     });
     return () => {
       alive = false;

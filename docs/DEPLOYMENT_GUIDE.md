@@ -48,6 +48,28 @@ npm start          # http://localhost:3000
 
 The default configuration (`AI_PROVIDER=mock`) needs no secrets, GPU or database, so it deploys as-is.
 
+### GitHub Pages (static demo — easiest link to share)
+
+The workflow `.github/workflows/pages.yml` publishes a **static, AI-free build**, in which the sample cases and manual dose entry run entirely in the visitor's browser, to:
+
+`https://<owner>.github.io/<repo>/` — for this repository: <https://pratikartiza.github.io/MedicinesWithPictures/>
+
+One-time setup:
+
+1. Open the repository's **Settings → Pages → Build and deployment**, and set **Source** to **GitHub Actions**.
+2. Go to **Actions → "Deploy demo to GitHub Pages" → Run workflow**, or push to `main`.
+3. After about 2 minutes, the link above is live. Every later push to `main` redeploys it.
+
+Limits: GitHub Pages hosts static files only, so the API routes are removed in this build. That means no AI reader: uploaded prescriptions use manual dose entry. For the AI-capable app, use Vercel, Render, Docker or the on-premise setup below.
+
+Build the same thing locally:
+
+```bash
+rm -rf app/api   # in a scratch copy — static hosting cannot run API routes
+NEXT_OUTPUT=export NEXT_PUBLIC_STATIC_DEMO=true NEXT_PUBLIC_BASE_PATH=/MedicinesWithPictures npm run build
+# output in ./out
+```
+
 ### Vercel
 
 1. Push the repository to GitHub (already done), then go to **vercel.com → Add New → Project → Import** `MedicinesWithPictures`.

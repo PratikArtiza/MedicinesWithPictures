@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ChevronRight, FileText, ImagePlus, Receipt, Sparkles } from "lucide-react";
 import { sampleCases } from "@/lib/registry";
+import { asset } from "@/lib/runtime";
 import { Button, Card, Pill, cx } from "./ui";
 
 export interface ImageSource {
@@ -87,9 +88,9 @@ export function StepCapture({
             >
               <div className="grid h-36 grid-cols-2 gap-px bg-slate-200">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.images.bill} alt="" className="h-36 w-full bg-white object-cover object-top" />
+                <img src={asset(c.images.bill)} alt="" className="h-36 w-full bg-white object-cover object-top" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.images.rx} alt="" className="h-36 w-full bg-white object-cover object-top" />
+                <img src={asset(c.images.rx)} alt="" className="h-36 w-full bg-white object-cover object-top" />
               </div>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <span className="text-xs font-bold uppercase tracking-wide text-brand-700">Case {i + 1}</span>

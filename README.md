@@ -2,6 +2,8 @@
 
 **DoseVeda** is an open-source prototype of a **receipt-assisted prescription reader** and **multilingual patient medicine guide** for India. It reads the printed pharmacy bill, uses it to make sense of the doctor's handwritten prescription, checks the two against each other, and gives the patient a simple picture-based guide that says *what each medicine is for, when to take it, and what to watch out for*. The guide is available in English, हिंदी, বাংলা, தமிழ், తెలుగు and मराठी.
 
+**▶ Live demo (runs in your browser, no AI, synthetic data): <https://pratikartiza.github.io/MedicinesWithPictures/>**
+
 > ⚠️ **Prototype — not a medical device.** The sample data is synthetic, and drug information is an unverified draft that needs review by a pharmacist. DoseVeda helps people follow their doctor's advice; it never replaces it.
 
 | Capture | Read bill (on-device OCR + privacy) | Cross-check & confirm | Patient guide (हिंदी) |
