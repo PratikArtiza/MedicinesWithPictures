@@ -38,7 +38,7 @@ describe("AI adapters", () => {
 
   it("mock returns pre-computed reads for samples and manual entry otherwise", async () => {
     const sample = await readPrescription({ caseId: "case1-acute", billHints: [] }, readConfig({}));
-    expect(sample.items).toHaveLength(4);
+    expect(sample.items).toHaveLength(5);
     const upload = await readPrescription({ caseId: null, billHints: [] }, readConfig({}));
     expect(upload.requiresManualEntry).toBe(true);
   });
@@ -138,7 +138,7 @@ describe("FHIR bundle (ABDM PrescriptionRecord shape)", () => {
 
   it("contains one MedicationRequest per medicine, referenced from the Composition", () => {
     const meds = bundle.entry.filter((e) => e.resource.resourceType === "MedicationRequest");
-    expect(meds).toHaveLength(4);
+    expect(meds).toHaveLength(5);
     const comp = bundle.entry[0].resource as { section: { entry?: { reference: string }[] }[] };
     const refs = comp.section[0].entry!.map((e) => e.reference);
     expect(refs).toEqual(meds.map((m) => m.fullUrl));

@@ -137,8 +137,23 @@ export function dosesPerDay(s: DoseSchedule): number {
 }
 
 /** Number of units needed for the full course, or null when it cannot be computed. */
+/** ml of syrup the whole course needs, or null when the ml per dose is not known. */
+export function syrupMlNeeded(s: DoseSchedule): number | null {
+  if (s.asNeeded || !s.durationDays || !s.amountPerIntake) return null;
+  const perDay = dosesPerDay(s);
+  return perDay > 0 ? perDay * s.amountPerIntake * s.durationDays : null;
+}
+
+/**
+ * Units the course needs, in the unit the pharmacy bills: tablets/capsules,
+ * or bottles for a syrup (from ml per dose and the bottle size).
+ */
 export function expectedQuantity(s: DoseSchedule, drug?: DrugRecord): number | null {
-  if (drug && (drug.form === "syrup" || drug.form === "inhaler")) return null;
+  if (drug?.form === "inhaler") return null;
+  if (drug?.form === "syrup") {
+    const ml = syrupMlNeeded(s);
+    return ml != null && drug.packSize > 0 ? Math.ceil(ml / drug.packSize) : null;
+  }
   if (s.asNeeded) return null;
   if (!s.durationDays) return null;
   const perDay = dosesPerDay(s);
@@ -146,11 +161,14 @@ export function expectedQuantity(s: DoseSchedule, drug?: DrugRecord): number | n
   return Math.ceil(perDay * s.durationDays);
 }
 
-/** First day on which the patient will NOT have enough units, or null. */
+/** First day on which the patient will NOT have enough, or null. */
 export function runsOutOnDay(s: DoseSchedule, billed: number | null, drug?: DrugRecord): number | null {
   const needed = expectedQuantity(s, drug);
   if (needed == null || billed == null || billed >= needed) return null;
   const perDay = dosesPerDay(s);
+  if (drug?.form === "syrup" && s.amountPerIntake) {
+    return Math.floor((billed * drug.packSize) / (perDay * s.amountPerIntake)) + 1;
+  }
   return Math.floor(billed / perDay) + 1;
 }
 

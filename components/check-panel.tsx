@@ -42,6 +42,7 @@ function ItemCheck({
   hasPhoto: boolean;
 }) {
   const s = item.schedule;
+  const unit = itemLabel(item).unit;
   const current = s.asNeeded ? "SOS" : patternString(s);
   const known = PATTERN_OPTIONS.includes(current as never) || current === "SOS";
   const concerns = item.flags.filter((f) => f.severity === "warning" || f.severity === "danger");
@@ -104,6 +105,21 @@ function ItemCheck({
         />
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700">
+        {(unit === "ml" || unit === "puff") && (
+          <label className="flex items-center gap-1.5 font-semibold">
+            {unit === "ml" ? "ml per dose" : "Puffs per dose"}
+            <input
+              type="number"
+              min={0.5}
+              max={50}
+              step={0.5}
+              aria-label={unit === "ml" ? "ml per dose" : "Puffs per dose"}
+              className={cx("w-16 rounded border px-1 py-0.5", s.amountPerIntake ? "border-slate-300" : "border-amber-500 bg-amber-50")}
+              value={s.amountPerIntake ?? ""}
+              onChange={(e) => onChange({ ...s, amountPerIntake: e.target.value ? Number(e.target.value) : undefined })}
+            />
+          </label>
+        )}
         <label className="flex items-center gap-1.5">
           <input type="checkbox" className="accent-brand-700" checked={s.bedtime} disabled={!s.night} onChange={(e) => onChange({ ...s, bedtime: e.target.checked })} />
           Night dose at bedtime
@@ -173,6 +189,7 @@ export function CheckPanel({
   items,
   read,
   rxImageUrl,
+  billImageUrl,
   billText,
   meta,
   photos,
@@ -187,6 +204,7 @@ export function CheckPanel({
   items: ReconciledItem[];
   read: RxReadResult | null;
   rxImageUrl: string | null;
+  billImageUrl: string | null;
   billText: string;
   meta: SheetMeta;
   photos: Record<string, string>;
@@ -198,7 +216,13 @@ export function CheckPanel({
   onAdd: (drugId: string) => void;
   onReparse: (text: string) => void;
 }) {
-  const [showRx, setShowRx] = useState(read?.provider === "manual");
+  // Without AI the pharmacist reads the doses off the prescription, so open it straight away.
+  const [view, setView] = useState<"rx" | "bill" | null>(read?.provider === "manual" && rxImageUrl ? "rx" : null);
+  const docs = [
+    { id: "rx" as const, label: "Prescription", url: rxImageUrl },
+    { id: "bill" as const, label: "Bill", url: billImageUrl },
+  ].filter((d): d is { id: "rx" | "bill"; label: string; url: string } => Boolean(d.url));
+  const shown = docs.find((d) => d.id === view);
   const [query, setQuery] = useState("");
   const [details, setDetails] = useState(false);
   const [redact, setRedact] = useState(true);
@@ -224,19 +248,49 @@ export function CheckPanel({
         </div>
         <p className="mt-1 text-xs text-slate-600">
           {read?.provider === "manual"
-            ? "No AI connected: set each dose from the prescription (tap “View prescription”)."
+            ? "No AI connected: set each dose from the prescription shown below."
             : read?.provider === "mock"
               ? "Sample case: the prescription read is pre-computed for this demo."
               : `Prescription read by self-hosted AI${read?.model ? ` (${read.model})` : ""}. Check anything highlighted.`}
         </p>
-        {rxImageUrl && (
-          <button type="button" onClick={() => setShowRx((v) => !v)} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
-            <Eye className="h-4 w-4" aria-hidden /> {showRx ? "Hide prescription" : "View prescription"}
-          </button>
-        )}
-        {showRx && rxImageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={rxImageUrl} alt="Prescription" className="mt-2 max-h-[420px] w-full rounded-lg object-contain ring-1 ring-slate-200" />
+        {docs.length > 0 && (
+          <div className="mt-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Documents · tap to enlarge</p>
+            <div className="mt-1.5 grid grid-cols-2 gap-2">
+              {docs.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setView((v) => (v === d.id ? null : d.id))}
+                  aria-pressed={view === d.id}
+                  className={cx(
+                    "overflow-hidden rounded-lg bg-slate-50 text-left transition hover:ring-brand-600",
+                    view === d.id ? "ring-2 ring-brand-600" : "ring-1 ring-slate-200",
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={d.url} alt="" className="h-28 w-full object-cover object-top" />
+                  <span className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-slate-800">
+                    <Eye className="h-3.5 w-3.5" aria-hidden /> {d.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {shown && (
+              <figure className="mt-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={shown.url} alt={shown.label} className="max-h-[560px] w-full rounded-lg bg-slate-50 object-contain ring-1 ring-slate-200" />
+                <figcaption className="mt-1 flex justify-between text-xs">
+                  <a href={shown.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">
+                    Open full size
+                  </a>
+                  <button type="button" onClick={() => setView(null)} className="font-semibold text-slate-600 hover:underline">
+                    Close
+                  </button>
+                </figcaption>
+              </figure>
+            )}
+          </div>
         )}
       </div>
 

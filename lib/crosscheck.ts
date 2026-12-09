@@ -4,6 +4,7 @@ import {
   dosesPerDay,
   EMPTY_SCHEDULE,
   expectedQuantity,
+  syrupMlNeeded,
   runsOutOnDay,
   scheduleFromRead,
 } from "./dosage";
@@ -49,9 +50,17 @@ export function worstSeverity(flags: Flag[]): Severity {
 }
 
 function unitWord(drug: DrugRecord | undefined, n: number): string {
+  if (drug?.form === "syrup") return n === 1 ? "bottle" : "bottles";
   const u = drug?.doseUnit ?? "tablet";
   if (u === "ml") return "ml";
   return n === 1 ? u : `${u}s`;
+}
+
+/** "(75 ml needed, 100 ml per bottle)" for syrups; empty otherwise. */
+function syrupDetail(drug: DrugRecord | undefined, s: DoseSchedule): string {
+  if (drug?.form !== "syrup") return "";
+  const ml = syrupMlNeeded(s);
+  return ml != null ? ` (${ml} ml needed, ${drug.packSize} ml per bottle)` : "";
 }
 
 export interface ReconcileSummary {
@@ -322,9 +331,11 @@ export function finalizeItems(
       });
     } else if (expected == null) {
       const why =
-        drug && (drug.form === "syrup" || drug.form === "inhaler")
-          ? `${drug.form === "syrup" ? "Syrup" : "Inhaler"} — quantity is not checked.`
-          : s.asNeeded
+        drug?.form === "inhaler"
+          ? "Inhaler — quantity is not checked."
+          : drug?.form === "syrup" && !s.asNeeded && s.durationDays && !s.amountPerIntake
+            ? "Syrup — enter the ml per dose to check the quantity."
+            : s.asNeeded
             ? "Only when needed — quantity is not checked."
             : "Duration not written — quantity is not checked.";
       flags.push({ code: "QTY_NOT_CHECKED", severity: "info", message: why });
@@ -334,7 +345,7 @@ export function finalizeItems(
       flags.push({
         code: "QTY_SHORT",
         severity: salt?.isAntibiotic ? "danger" : "warning",
-        message: `Billed ${item.billedQty} ${unitWord(drug, item.billedQty)}, the course needs ${expected}. The patient may run out on day ${runsOut}.${
+        message: `Billed ${item.billedQty} ${unitWord(drug, item.billedQty)}, the course needs ${expected}${syrupDetail(drug, s)}. The patient may run out on day ${runsOut}.${
           salt?.isAntibiotic ? " An incomplete antibiotic course is unsafe." : ""
         }`,
       });
@@ -342,10 +353,14 @@ export function finalizeItems(
       flags.push({
         code: "QTY_EXTRA",
         severity: "info",
-        message: `Billed ${item.billedQty}, the course needs ${expected} — ${item.billedQty - expected} extra (keep for refill or ask the pharmacist).`,
+        message: `Billed ${item.billedQty} ${unitWord(drug, item.billedQty)}, the course needs ${expected}${syrupDetail(drug, s)} — ${item.billedQty - expected} extra (keep for refill or ask the pharmacist).`,
       });
     } else {
-      flags.push({ code: "QTY_OK", severity: "ok", message: `Quantity matches the course (${expected}).` });
+      flags.push({
+        code: "QTY_OK",
+        severity: "ok",
+        message: `Quantity matches the course: ${expected} ${unitWord(drug, expected)}${syrupDetail(drug, s)}.`,
+      });
     }
     return { ...item, flags, expectedQty: expected, runsOutOnDay: runsOut };
   });

@@ -15,6 +15,18 @@ Third-party names and data
 - All pharmacies, doctors, patients, bills and prescriptions in the sample data
   are fictional and watermarked "SYNTHETIC SAMPLE".
 
+- Strip, bottle-label and tablet drawings are generic DoseVeda illustrations.
+  They do not reproduce any manufacturer's packaging design; the name, batch
+  and expiry printed on them come from the bill.
+
 Fonts used only by the sample-image generator (scripts/generate-samples.mjs):
-Kalam, Caveat, Courier Prime and Inter — SIL Open Font License 1.1, installed
-via the @expo-google-fonts npm packages (not redistributed in this repository).
+Courier Prime, Inter, Homemade Apple, La Belle Aurore, Cedarville Cursive,
+Reenie Beanie and Dawning of a New Day — SIL Open Font License 1.1 (Homemade
+Apple: Apache License 2.0), installed via the @expo-google-fonts npm packages
+(not redistributed in this repository).
+
+Bundled third-party software (see package.json for the full list):
+- pdf.js (pdfjs-dist) — Apache License 2.0, Mozilla Foundation. Opens PDF
+  prescriptions and bills on the user's device.
+- Tesseract.js — Apache License 2.0. On-device OCR of bill photos.
+- jsPDF — MIT License; html-to-image — MIT License. PDF export.

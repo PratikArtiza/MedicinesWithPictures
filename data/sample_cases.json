@@ -2,13 +2,14 @@
   {
     "id": "case1-acute",
     "title": "Acute care & safety mismatch",
-    "subtitle": "Elderly patient · antibiotic course · pharmacy short-supplied",
-    "story": "A 68-year-old with a throat and chest infection. The doctor wrote Augmentin 1-0-1 for 7 days (14 tablets) but the pharmacy billed only 10 — the course would stop on day 6. DoseVeda catches it before the patient leaves the counter.",
+    "subtitle": "Elderly patient · antibiotic course · cough syrup · pharmacy short-supplied",
+    "story": "A 68-year-old with a throat and chest infection and a wet cough. The doctor wrote Augmentin 1-0-1 for 7 days (14 tablets) but the pharmacy billed only 10 — the course would stop on day 6. DoseVeda catches it before the patient leaves the counter, and turns \"Syp. Ascoril LS 5 ml TDS\" into a clear 5 ml, three-times-a-day instruction.",
     "tags": [
       "Antibiotic",
       "Quantity mismatch",
       "SOS dose",
-      "Bedtime dose"
+      "Bedtime dose",
+      "Cough syrup (ml dose)"
     ],
     "images": {
       "bill": "/samples/case1-bill.jpg",
@@ -65,6 +66,13 @@
         "exp": "06/27",
         "qty": 10,
         "rate": 17.2
+      },
+      {
+        "printed": "ASCORIL LS SYP 100ML",
+        "batch": "ASL2208",
+        "exp": "10/27",
+        "qty": 1,
+        "rate": 118.0
       }
     ],
     "rxLines": [
@@ -91,10 +99,16 @@
         "sig": "0 - 0 - 1",
         "duration": "x 10 days",
         "note": "HS"
+      },
+      {
+        "text": "Syp. Ascoril LS",
+        "sig": "5 ml TDS",
+        "duration": "x 5 days",
+        "note": "after food"
       }
     ],
     "rxAdvice": "Warm saline gargles. Plenty of fluids. Review after 7 days.",
-    "precomputedBillOcr": "DEMO CARE PHARMACY\n** SYNTHETIC SAMPLE - FICTIONAL **\nShop 4, Sample Market Rd, Pune 411001\nPh: 9800000011\nGSTIN: 27AAAAA0000A1Z5\nDL No: SAMPLE/DL/20B/0001\nTAX INVOICE   Bill No: DCP/26/0457\nDate: 09/12/2026  Time: 10:42\nPatient: Ramesh Demo   Mob: 9800000001\nDr. A. K. Sample  Reg No: MMC/SAMPLE/0000\n------------------------------------------------\nSN ITEM                 BATCH   EXP   QTY  RATE    AMT\n1  AUGMNTN 625 DUO TAB  AUG5512 08/27  10  22.30  223.00\n2  PAN-D CAP            PDC0931 11/27  15  14.90  223.50\n3  D0LO 650 TAB         DL24117 03/28  10   2.06   20.60\n4  M0NTAIR LC TAB       MLC7720 06/27  10  17.20  172.00\n------------------------------------------------\nTOTAL (MRP incl. GST)                       639.10\nGet well soon.",
+    "precomputedBillOcr": "DEMO CARE PHARMACY\n** SYNTHETIC SAMPLE - FICTIONAL **\nShop 4, Sample Market Rd, Pune 411001\nPh: 9800000011\nGSTIN: 27AAAAA0000A1Z5\nDL No: SAMPLE/DL/20B/0001\nTAX INVOICE   Bill No: DCP/26/0457\nDate: 09/12/2026  Time: 10:42\nPatient: Ramesh Demo   Mob: 9800000001\nDr. A. K. Sample  Reg No: MMC/SAMPLE/0000\n------------------------------------------------\nSN ITEM                 BATCH   EXP   QTY  RATE    AMT\n1  AUGMNTN 625 DUO TAB  AUG5512 08/27  10  22.30  223.00\n2  PAN-D CAP            PDC0931 11/27  15  14.90  223.50\n3  D0LO 650 TAB         DL24117 03/28  10   2.06   20.60\n4  M0NTAIR LC TAB       MLC7720 06/27  10  17.20  172.00\n5  ASC0RIL LS SYP 100ML ASL2208 10/27   1 118.00  118.00\n------------------------------------------------\nTOTAL (MRP incl. GST)                       757.10\nGet well soon.",
     "precomputedRxRead": {
       "model": "pre-computed demo read",
       "advice": "Warm saline gargles. Plenty of fluids. Review after 7 days.",
@@ -164,12 +178,29 @@
             "duration": 0.62
           },
           "note": "Handwriting unclear: duration could be 10 or 16 days"
+        },
+        {
+          "rawText": "Syp. Ascoril LS  5 ml TDS  x 5 days  after food",
+          "brandRead": "Ascoril LS",
+          "matchedBillIndex": 4,
+          "pattern": "1-1-1",
+          "frequencyCode": "TDS",
+          "food": "after",
+          "durationDays": 5,
+          "sos": false,
+          "maxPerDay": null,
+          "amountPerIntake": 5,
+          "confidence": {
+            "brand": 0.9,
+            "dose": 0.88,
+            "duration": 0.9
+          }
         }
       ]
     },
     "handwriting": "Homemade Apple",
     "rxNotes": {
-      "complaints": "c/o fever, sore throat x 3 days, cough",
+      "complaints": "c/o fever, sore throat x 3 days, cough with phlegm",
       "vitals": "T 100.8°F   BP 130/84   SpO2 97%",
       "diagnosis": "Dx: Acute pharyngitis"
     }

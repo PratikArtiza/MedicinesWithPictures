@@ -20,17 +20,17 @@ The doctor is busy, the pharmacist has a queue, and the patient goes home alone 
 
 ## What DoseVeda is
 
-**DoseVeda** is an open-source tool that turns a **photo of the prescription and the pharmacy bill** into a **simple, printable medicine sheet** for the patient. For each medicine, the sheet shows:
-- a picture of the medicine
-- when to take it: morning, afternoon or night, before or after food, and for how many days
+**DoseVeda** is an open-source tool that turns the **prescription and the pharmacy bill** (a photo or a PDF of each) into a **simple, printable medicine sheet** for the patient. Both are needed: the prescription says *how* to take each medicine, and the bill says exactly *which* medicines were given. For each medicine, the sheet shows:
+- a drawing of the tablet, and of the **back of its strip** with the batch number and expiry taken from the bill, so the patient can match it with the strip in their hand. A syrup gets its **bottle label and a measuring cup filled to the dose**.
+- when to take it: morning, afternoon or night, before or after food, and for how many days, for example "1 tablet" or "5 ml"
 - one or two plain lines on what it is for, plus the key caution
 
 The sheet can be **downloaded as a PDF** in English, हिंदी, বাংলা, தமிழ், తెలుగు or मराठी. It is similar to the medicine information sheet (薬剤情報提供書) that pharmacies in Japan commonly hand out.
 
 The intended user is a **pharmacist at the counter**, or a family member at home:
-1. Upload the two photos.
+1. Add the prescription and the bill, as photos or PDFs.
 2. Check anything highlighted, such as a short-billed antibiotic course, a strength mismatch or a look-alike brand.
-3. Optionally, attach a photo of the actual strip.
+3. Optionally, take a photo of the actual strip; it replaces the drawing on the sheet.
 4. Print or download the sheet and hand it to the patient.
 
 **▶ Live demo (runs in your browser, no AI, synthetic data): <https://pratikartiza.github.io/MedicinesWithPictures/>**
@@ -44,6 +44,10 @@ The intended user is a **pharmacist at the counter**, or a family member at home
 | 3 · Downloaded PDF (हिंदी) | Jan Aushadhi generics, with savings | On a phone |
 |---|---|---|
 | ![PDF in Hindi](docs/screenshots/3-pdf-hindi.png) | ![PDF Jan Aushadhi](docs/screenshots/4-pdf-janaushadhi.png) | ![Mobile](docs/screenshots/5-mobile.png) |
+
+**Cough syrup:** the dose is shown in ml, with the bottle label and a measuring cup filled to 5 ml.
+
+![Cough syrup on the sheet](docs/screenshots/6-syrup.png)
 
 ---
 
@@ -59,13 +63,13 @@ The intended user is a **pharmacist at the counter**, or a family member at home
 
 ```mermaid
 flowchart LR
-  A[Upload<br/>prescription + bill photos] --> B[Bill read on the device<br/>OCR · registry match]
+  A[Upload<br/>prescription + bill<br/>photo or PDF] --> B[Bill read on the device<br/>OCR · registry match]
   B --> C[Pharmacist check<br/>AI or manual dose · safety rules · one-tap confirm]
-  C --> D[Medicine sheet<br/>pictures · doses · brief info · 6 languages<br/>Download PDF / Print]
+  C --> D[Medicine sheet<br/>tablet + strip-back pictures · doses · brief info · 6 languages<br/>Download PDF / Print]
 ```
 
-1. **Upload.** Add a photo of the prescription and of the pharmacy bill, or pick one of 3 built-in sample cases.
-2. **Read the bill.** OCR runs in the browser (Tesseract.js). Fuzzy matching corrects thermal-print noise (`AUGMNTN` → Augmentin, `D0LO` → Dolo), joins item names that wrap onto two lines, and matches Jan Aushadhi codes like `[212]`, even when OCR garbles a digit.
+1. **Upload.** Add the prescription and the pharmacy bill, each as a photo or a PDF, or load one of 3 built-in sample cases. Both are required. PDFs are converted on the device (pdf.js); nothing is uploaded.
+2. **Read the bill.** A PDF e-bill's own text is used directly, with no OCR errors. For a photo, OCR runs in the browser (Tesseract.js). Fuzzy matching corrects thermal-print noise (`AUGMNTN` → Augmentin, `D0LO` → Dolo), joins item names that wrap onto two lines, and matches Jan Aushadhi codes like `[212]`, even when OCR garbles a digit.
 3. **Pharmacist check.** The handwritten prescription is read by a **self-hosted** vision model, grounded by the bill. With no AI configured, the pharmacist sets each dose from simple menus while viewing the prescription. Deterministic rules then flag:
    - quantity gaps ("you will run out on day 6")
    - strength mismatches
@@ -74,9 +78,9 @@ flowchart LR
    - low-confidence reads
    - thyroid–calcium spacing and duplicate paracetamol
 
-   Anything amber or red needs a tick before the sheet can be downloaded. Medicines can be added or removed, and a **photo of the actual strip** can be attached to each one.
+   Anything amber or red needs a tick before the sheet can be downloaded. Medicines can be added or removed, and a **photo of the actual strip** can be attached to each one. For syrups, the pharmacist enters the ml per dose, and the quantity check counts bottles (e.g. 5 ml × 3 a day × 5 days = 75 ml, so one 100 ml bottle is enough).
 4. **Medicine sheet.** For each medicine the sheet shows:
-   - a picture (the pharmacist's photo, or a rendered illustrative drawing)
+   - a drawing of the tablet or capsule, plus the back of the strip with the batch and expiry from the bill (or, for a syrup, the bottle label and a measuring cup filled to the dose). The pharmacist's photo of the real strip replaces the drawing.
    - name and composition
    - a morning / afternoon / night dose strip with food and bedtime cues, and the duration
    - one line on what it is for plus the key caution
@@ -99,7 +103,7 @@ Safety logic never depends on AI. AI only *proposes* a reading, and a human conf
 
 | Case | What it demonstrates |
 |---|---|
-| **1 · Acute care & safety mismatch** | Augmentin 625 Duo `1-0-1 × 7 days` needs 14 tablets but only 10 were billed, so the course runs out on day 6 (red alert). Also shows an SOS Dolo 650, a bedtime Montair-LC with low-confidence handwriting, and extra Pan-D. |
+| **1 · Acute care & safety mismatch** | Augmentin 625 Duo `1-0-1 × 7 days` needs 14 tablets but only 10 were billed, so the course runs out on day 6 (red alert). Also shows an SOS Dolo 650, a bedtime Montair-LC with low-confidence handwriting, extra Pan-D, and **Ascoril LS cough syrup** `5 ml TDS × 5 days` (75 ml, so one 100 ml bottle is enough). |
 | **2 · Chronic diabetes & cardiac care** | Telma 40, Glycomet-GP 1 (before food, smudged strength digit), Atorva 10 (bedtime), Ecosprin 75 (after lunch, 28 billed for a 30-day month). |
 | **3 · Jan Aushadhi generic equivalence** | Pantocid / Amlokind / Thyronorm / Shelcal filled with PMBJP generics (codes 212, 264, 1221, 220). Shows salt-by-salt equivalence, the saving (illustrative prices) and the thyroid–calcium 4-hour gap. |
 
@@ -109,7 +113,7 @@ Safety logic never depends on AI. AI only *proposes* a reading, and a human conf
 
 The bills and prescriptions are **generated by a script** (`npm run generate:samples`) to look like phone photos of real paper. The prescription has ballpoint handwriting on a printed pad, and the bill is a torn, folded thermal receipt. Pharmacy, doctor and patient are fictional, and every image carries a "SPECIMEN" stamp and a faint "SYNTHETIC SAMPLE" watermark. Real prescriptions from the internet are deliberately **not** used, because they contain real people's health data and belong to their owners. Real Indian brand names are used only to identify the medicines.
 
-Tested with real Tesseract OCR: all 12 medicines on the three sample bill photos are recognised with the correct quantities.
+Tested with real Tesseract OCR: all 13 medicines on the three sample bill photos are recognised with the correct quantities. The same bills as text PDFs are read exactly, with no OCR (see `tests/pdf.test.ts`).
 
 ## Quick start
 
@@ -123,7 +127,7 @@ cp .env.example .env.local   # optional — defaults work without it
 npm run dev                  # http://localhost:3000
 ```
 
-Upload a prescription and bill photo, or pick a sample case. You don't need any API key.
+Add a prescription and a bill (photo or PDF), or load a sample case. You don't need any API key.
 
 Other commands:
 

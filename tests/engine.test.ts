@@ -4,6 +4,7 @@ import { reconcile, reconcileBillOnly, finalizeItems } from "@/lib/crosscheck";
 import { buildPrescriptionBundle } from "@/lib/fhir";
 import { cleanBillName, itemLabel } from "@/lib/item-label";
 import {
+  EMPTY_SCHEDULE,
   expectedQuantity,
   parseDurationDays,
   parseFood,
@@ -157,7 +158,14 @@ describe("cross-check — sample cases", () => {
 
     const pand = result.items.find((i) => i.drugId === "pan-d")!;
     expect(pand.flags.some((f) => f.code === "QTY_EXTRA")).toBe(true);
-    expect(result.items).toHaveLength(4);
+
+    // Cough syrup: 5 ml three times a day for 5 days = 75 ml, so one 100 ml bottle is enough.
+    const syrup = result.items.find((i) => i.drugId === "ascoril-ls-syrup")!;
+    expect(syrup.schedule.amountPerIntake).toBe(5);
+    expect(syrup.expectedQty).toBe(1);
+    expect(syrup.billedQty).toBe(1);
+    expect(syrup.flags.find((f) => f.code === "QTY_OK")?.message).toMatch(/75 ml needed, 100 ml per bottle/);
+    expect(result.items).toHaveLength(5);
   });
 
   it("case 2: Ecosprin short by 2 and smudged Glycomet strength", () => {
@@ -290,7 +298,12 @@ describe("DPDP redaction", () => {
 
 describe("medicines not in the registry", () => {
   it("cleans a raw bill row into a readable name and unit", () => {
-    expect(cleanBillName("2  NEXITO 10 TAB  AB1234 09/27  10  9.00  90.00")).toEqual({ name: "Nexito 10", unit: "tablet" });
+    expect(cleanBillName("2  NEXITO 10 TAB  AB1234 09/27  10  9.00  90.00")).toEqual({
+      name: "Nexito 10",
+      unit: "tablet",
+      batch: "AB1234",
+      expiry: "09/27",
+    });
     expect(cleanBillName("1 ROSUVAS 10MG TAB 15 12.00 180.00")).toEqual({ name: "Rosuvas 10mg", unit: "tablet" });
     expect(cleanBillName("3 ASCORIL LS SYP 1 118.00 118.00")).toEqual({ name: "Ascoril LS", unit: "ml" });
     expect(cleanBillName("4 [1500] RABEPRAZOLE 20MG CAP 10 1.10 11.00").unit).toBe("capsule");
@@ -330,5 +343,19 @@ describe("AI bill-line hints", () => {
     const nexito = items.find((i) => itemLabel(i).name === "Nexito 10")!;
     expect(nexito).toBeDefined();
     expect(nexito.flags.map((f) => f.code)).toContain("NOT_PRESCRIBED");
+  });
+});
+
+describe("syrups", () => {
+  const syrup = localRegistry.get("ascoril-ls-syrup")!;
+  const base = { ...EMPTY_SCHEDULE, morning: 1, afternoon: 1, night: 1, durationDays: 10 };
+  it("counts bottles from ml per dose and bottle size", () => {
+    // 10 ml x 3 x 10 days = 300 ml -> 3 bottles of 100 ml; with 1 bottle it runs out on day 4.
+    const s = { ...base, amountPerIntake: 10 };
+    expect(expectedQuantity(s, syrup)).toBe(3);
+    expect(runsOutOnDay(s, 1, syrup)).toBe(4);
+  });
+  it("asks for the ml per dose before checking the quantity", () => {
+    expect(expectedQuantity(base, syrup)).toBeNull();
   });
 });

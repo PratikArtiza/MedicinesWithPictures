@@ -33,6 +33,7 @@ export function DoseVedaApp() {
   const [phase, setPhase] = useState<Phase>("upload");
   const [billImg, setBillImg] = useState<ImageSource | null>(null);
   const [rxImg, setRxImg] = useState<ImageSource | null>(null);
+  const [sampleId, setSampleId] = useState<string | null>(null);
   const [billText, setBillText] = useState("");
   const [progress, setProgress] = useState<string[]>([]);
   const [read, setRead] = useState<RxReadResult | null>(null);
@@ -66,6 +67,7 @@ export function DoseVedaApp() {
     setPhase("upload");
     setBillImg(null);
     setRxImg(null);
+    setSampleId(null);
     setBillText("");
     setRead(null);
     setItems([]);
@@ -74,7 +76,7 @@ export function DoseVedaApp() {
     setError(null);
   }
 
-  async function run(source: { caseId: string | null; bill: ImageSource; rx: ImageSource | null; precomputedText?: string }) {
+  async function run(source: { caseId: string | null; bill: ImageSource; rx: ImageSource; precomputedText?: string }) {
     setPhase("working");
     setError(null);
     setProgress([]);
@@ -82,7 +84,11 @@ export function DoseVedaApp() {
     try {
       // 1. Bill → text (on this device)
       let text = source.precomputedText ?? "";
-      if (!text) {
+      if (!text && source.bill.text) {
+        // An e-bill PDF carries its own text: exact, so no OCR is needed.
+        text = source.bill.text;
+        log("Read the text inside the bill PDF");
+      } else if (!text) {
         log("Reading the bill on this device…");
         try {
           text = await runBrowserOcr(source.bill.url);
@@ -113,7 +119,7 @@ export function DoseVedaApp() {
         };
       });
       let rxRead: RxReadResult;
-      if (!STATIC_DEMO && provider !== "mock" && source.rx) {
+      if (!STATIC_DEMO && provider !== "mock") {
         log("Reading the handwriting with the self-hosted AI…");
         const prepared = await prepareImage(source.rx.url, { maskTopFraction: MASK_FRACTION });
         const res = await fetch(asset("/api/read-prescription"), {
@@ -142,14 +148,24 @@ export function DoseVedaApp() {
     }
   }
 
-  function runSample(id: string) {
+  /** Load a sample's prescription and bill into the two boxes, so the user sees them before creating the sheet. */
+  function loadSample(id: string) {
     const c = getSampleCase(id);
     if (!c) return;
-    const bill = { url: asset(c.images.bill), name: `${c.title} — bill` };
-    const rx = { url: asset(c.images.rx), name: `${c.title} — prescription` };
-    setBillImg(bill);
-    setRxImg(rx);
-    void run({ caseId: id, bill, rx, precomputedText: c.precomputedBillOcr });
+    setBillImg({ url: asset(c.images.bill), name: `${c.title} — bill` });
+    setRxImg({ url: asset(c.images.rx), name: `${c.title} — prescription` });
+    setSampleId(id);
+    setError(null);
+  }
+
+  function create() {
+    if (!billImg || !rxImg) return;
+    const c = sampleId ? getSampleCase(sampleId) : undefined;
+    void run(
+      c
+        ? { caseId: c.id, bill: billImg, rx: rxImg, precomputedText: c.precomputedBillOcr }
+        : { caseId: null, bill: billImg, rx: rxImg },
+    );
   }
 
   function reparse(text: string) {
@@ -234,10 +250,17 @@ export function DoseVedaApp() {
           <UploadScreen
             rx={rxImg}
             bill={billImg}
-            onRx={setRxImg}
-            onBill={setBillImg}
-            onCreate={() => billImg && run({ caseId: null, bill: billImg, rx: rxImg })}
-            onSample={runSample}
+            onRx={(v) => {
+              setRxImg(v);
+              setSampleId(null);
+            }}
+            onBill={(v) => {
+              setBillImg(v);
+              setSampleId(null);
+            }}
+            onCreate={create}
+            onSample={loadSample}
+            sampleId={sampleId}
           />
         )}
 
@@ -295,12 +318,13 @@ export function DoseVedaApp() {
               )}
             </div>
 
-            <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
               <aside className="print:hidden">
                 <CheckPanel
                   items={items}
                   read={read}
                   rxImageUrl={rxImg?.url ?? null}
+                  billImageUrl={billImg?.url ?? null}
                   billText={billText}
                   meta={meta}
                   photos={photos}

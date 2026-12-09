@@ -27,17 +27,27 @@ function titleToken(tok: string): string {
     .join("-");
 }
 
-/** "2  NEXITO 10 TAB  AB1234 09/27  10  9.00  90.00" → { name: "Nexito 10", unit: "tablet" } */
-export function cleanBillName(raw: string): { name: string; unit: DoseUnit | null } {
+export interface BillName {
+  name: string;
+  unit: DoseUnit | null;
+  /** Batch and expiry printed on the bill row: the same ones as on the strip the patient holds. */
+  batch?: string;
+  expiry?: string;
+}
+
+/** "2  NEXITO 10 TAB  AB1234 09/27  10  9.00  90.00" → { name: "Nexito 10", unit: "tablet", batch: "AB1234", expiry: "09/27" } */
+export function cleanBillName(raw: string): BillName {
   const s = raw
     .trim()
     .replace(/^\d{1,3}[.)]?\s+/, "")
     .replace(/^\[?\d{2,5}\]\s*/, "");
   let tokens = s.split(/\s+/).filter(Boolean);
+  const expiry = tokens.find((t, i) => i > 0 && EXPIRY.test(t));
+  let batch: string | undefined;
   const cut = tokens.findIndex((t, i) => i > 0 && (PRICE.test(t) || EXPIRY.test(t)));
   if (cut > 0) tokens = tokens.slice(0, cut);
   if (tokens.length > 1 && INT.test(tokens[tokens.length - 1])) tokens.pop(); // quantity column
-  if (tokens.length > 1 && BATCH.test(tokens[tokens.length - 1])) tokens.pop(); // batch column
+  if (tokens.length > 1 && BATCH.test(tokens[tokens.length - 1])) batch = tokens.pop(); // batch column
 
   let unit: DoseUnit | null = null;
   const kept: string[] = [];
@@ -50,16 +60,15 @@ export function cleanBillName(raw: string): { name: string; unit: DoseUnit | nul
     if (DROP.test(tok)) continue;
     kept.push(titleToken(tok));
   }
-  return { name: kept.join(" ") || raw.trim(), unit };
+  return { name: kept.join(" ") || raw.trim(), unit, ...(batch ? { batch } : {}), ...(expiry ? { expiry } : {}) };
 }
 
-export function itemLabel(
-  item: ReconciledItem,
-  registry: DrugRegistry = localRegistry,
-): { name: string; unit: DoseUnit | null; known: boolean } {
+export function itemLabel(item: ReconciledItem, registry: DrugRegistry = localRegistry): BillName & { known: boolean } {
   const drug = registry.get(item.drugId);
-  if (drug) return { name: drug.brand, unit: drug.doseUnit, known: true };
-  if (item.dispensed?.raw) return { ...cleanBillName(item.dispensed.raw), known: false };
+  const fromBill = item.dispensed?.raw ? cleanBillName(item.dispensed.raw) : null;
+  const lot = { ...(fromBill?.batch ? { batch: fromBill.batch } : {}), ...(fromBill?.expiry ? { expiry: fromBill.expiry } : {}) };
+  if (drug) return { name: drug.brand, unit: drug.doseUnit, ...lot, known: true };
+  if (fromBill) return { ...fromBill, known: false };
   const read = item.prescribed?.brandRead?.trim() ?? "";
   return { ...cleanBillName(read), name: read ? cleanBillName(read).name : "", known: false };
 }

@@ -34,6 +34,9 @@ Every drug record carries `"verified": false`, and the patient guide always show
 7. **Critical instructions are structured, not free-text translations.** The timeline is composed from structured fields and short reviewed phrases.
 8. **No medicine is ever dropped from the sheet.** A medicine that isn't in the registry still appears with its printed name, its dose, a "no picture" placeholder and an "ask your pharmacist what this is for" note, and it is included in the FHIR record. A medicine with no dose set says so in plain words instead of showing a blank.
 9. **AI pairing hints can't join two different medicines.** A reader's "this is bill line N" hint is accepted only when the two names or ingredients agree. If it isn't accepted, both medicines stay on the sheet and both are flagged (*NOT_BILLED* / *NOT_PRESCRIBED*). Hints are discarded when the bill text is edited and re-read.
+10. **Both documents are required.** The prescription is the only source of the doses, so the sheet can't be created from the bill alone.
+11. **Pictures help the patient match, never identify.** The tablet and strip-back drawings are generic illustrations, clearly labelled. They print the batch and expiry from the bill, so the patient can match them with the strip in hand, and a pharmacist's photo of the real strip replaces them.
+12. **Syrups are measured in ml and checked in bottles.** The sheet shows the ml per dose and a measuring cup filled to it. The pharmacist must enter the ml per dose before the quantity can be checked.
 
 ## 3. How to add or change a medicine
 

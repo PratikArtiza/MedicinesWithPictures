@@ -50,7 +50,7 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
             two, and gives the patient a visual medicine guide in their own language.
           </p>
           <ol className="list-decimal space-y-1 pl-5">
-            <li><b>Upload</b> a photo of the prescription and the pharmacy bill (or pick a sample case).</li>
+            <li><b>Upload</b> the prescription and the pharmacy bill, as photos or PDFs (or load a sample case). Both are needed: the prescription gives the doses, the bill gives the exact medicines.</li>
             <li><b>Read the bill</b> on the device and match each medicine to the drug registry.</li>
             <li><b>Pharmacist check:</b> doses, quantities and substitutions are cross-checked; anything uncertain is confirmed with one tap.</li>
             <li><b>Medicine sheet:</b> a picture of each medicine, when to take it and what it is for — download as PDF or print, in 6 languages. An ABDM-style FHIR record is available too.</li>

@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { itemLabel } from "@/lib/item-label";
 import { compositionLabel, localRegistry } from "@/lib/registry";
 import type { DoseSchedule, DoseUnit, LangCode, ReconciledItem } from "@/lib/types";
+import { PackVisual, type PackInfo } from "./pack-visual";
 import { PillVisual } from "./pill-visual";
 import { cx } from "./ui";
 import { usePillPhoto } from "./use-pill-photos";
@@ -35,7 +36,10 @@ function foodLabel(lang: LangCode, s: DoseSchedule): string | null {
 const fmt = (n: number) => (n === 0.5 ? "½" : String(n));
 
 function DoseStrip({ schedule, doseUnit, lang }: { schedule: DoseSchedule; doseUnit: DoseUnit | null; lang: LangCode }) {
-  const unit = t(lang, doseUnit ? (`unit_${doseUnit}` as "unit_tablet") : "unit_dose");
+  // Liquids and inhalers are measured per intake (e.g. 5 ml, 2 puffs); without that amount, say "dose".
+  const perIntake = doseUnit === "ml" || doseUnit === "puff" ? (schedule.amountPerIntake ?? null) : 1;
+  const unit = t(lang, doseUnit && perIntake != null ? (`unit_${doseUnit}` as "unit_tablet") : "unit_dose");
+  const amount = (n: number) => fmt(perIntake != null ? n * perIntake : n);
   const food = foodLabel(lang, schedule);
   const duration = schedule.durationDays ? t(lang, "forDays", { n: schedule.durationDays }) : t(lang, "untilAdvised");
 
@@ -69,7 +73,7 @@ function DoseStrip({ schedule, doseUnit, lang }: { schedule: DoseSchedule; doseU
           <div className="leading-tight">
             <div className="text-[0.75em] font-semibold">{label}</div>
             <div className="font-bold">
-              {n ? `${fmt(n)} ${unit}` : "—"}
+              {n ? `${amount(n)} ${unit}` : "—"}
               {i === 2 && n > 0 && schedule.bedtime && <BedDouble className="ml-1 inline h-4 w-4" aria-label={t(lang, "atBedtime")} />}
             </div>
           </div>
@@ -105,26 +109,54 @@ function MedicineRow({
   const prescribed = localRegistry.get(item.prescribed?.drugId);
   const substituted = drug && prescribed && prescribed.id !== drug.id;
   const short = item.flags.some((f) => f.code === "QTY_SHORT") && item.runsOutOnDay != null;
-  const picture = photo ?? ownedPhoto;
+  const pack: PackInfo = {
+    // Generic strips print the medicine name, not "(Jan Aushadhi)" or "Tablets IP".
+    name: drug?.isJanAushadhi
+      ? label.name
+          .replace(/\s*\(Jan Aushadhi\)/i, "")
+          .replace(/\b(Tablets?|Capsules?)\s+IP\b/i, "")
+          .replace(/\s{2,}/g, " ")
+          .trim()
+      : label.name,
+    // Syrup strengths are per 5 ml; the label says "Each 5 ml contains".
+    composition: drug ? compositionLabel(drug).replace(/\s*\/\s*5\s*ml/gi, "") : undefined,
+    batch: label.batch,
+    expiry: label.expiry,
+    prescriptionOnly: drug ? drug.schedule === "H" || drug.schedule === "H1" : false,
+    unit: label.unit,
+    volumeMl: drug?.form === "syrup" ? drug.packSize : undefined,
+    doseMl: label.unit === "ml" ? item.schedule.amountPerIntake : undefined,
+  };
+  const packCaption = t(lang, label.unit === "ml" ? "bottleLabel" : label.unit === "puff" ? "inhalerLabel" : "stripBack");
 
   return (
     <section data-pdf-block className="flex gap-4 border-b border-slate-200 bg-white px-5 py-4 last:border-b-0">
-      <div className="flex w-36 shrink-0 flex-col items-center justify-center gap-1">
-        {picture ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={picture} alt={label.name} className="h-24 w-36 rounded-lg object-cover ring-1 ring-slate-300" />
-        ) : drug ? (
-          <>
-            <PillVisual drug={drug} size={132} />
-            <span className="text-center text-[0.62em] italic leading-tight text-slate-500">{t(lang, "illustrative")}</span>
-          </>
-        ) : (
-          <>
-            <span className="flex h-24 w-36 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-slate-400">
-              <Pill className="h-10 w-10" aria-hidden />
+      <div className="flex w-48 shrink-0 flex-col items-center gap-1.5">
+        <div className="flex h-[76px] items-center justify-center">
+          {ownedPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ownedPhoto} alt={label.name} className="h-[76px] w-auto max-w-full rounded-md object-contain" />
+          ) : drug ? (
+            <PillVisual drug={drug} size={112} />
+          ) : (
+            <span className="flex h-[68px] w-28 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 text-slate-400">
+              <Pill className="h-8 w-8" aria-hidden />
             </span>
-            <span className="text-center text-[0.62em] italic leading-tight text-slate-500">{t(lang, "noPicture")}</span>
-          </>
+          )}
+        </div>
+        <figure className="w-full">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt={label.name} className="h-24 w-full rounded-md object-cover ring-1 ring-slate-300" />
+          ) : (
+            <PackVisual info={pack} />
+          )}
+          <figcaption className="mt-0.5 text-center text-[0.64em] font-semibold text-slate-600">
+            {photo ? t(lang, "yourStripPhoto") : packCaption}
+          </figcaption>
+        </figure>
+        {!(ownedPhoto && photo) && (
+          <span className="text-center text-[0.58em] italic leading-tight text-slate-500">{t(lang, "illustrative")}</span>
         )}
       </div>
       <div className="min-w-0 flex-1 space-y-2">

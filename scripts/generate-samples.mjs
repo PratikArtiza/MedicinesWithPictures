@@ -227,14 +227,14 @@ function drawBill(c, idx) {
   L(`Bill No: ${c.pharmacy.billNo}     Date: ${c.pharmacy.date}`);
   L(`Patient: ${c.patient.name}    Ph: ${c.patient.phone}`);
   L(`${c.doctor.name}    Reg No: ${c.doctor.regNo}`);
-  L("-".repeat(57));
-  L(`${pad("SN", 3)}${pad("ITEM", 22)}${pad("BATCH", 8)}${pad("EXP", 6)}${lpad("QTY", 4)}${lpad("RATE", 6)}${lpad("AMT", 8)}`, "bold");
-  L("-".repeat(57));
+  L("-".repeat(58));
+  L(`${pad("SN", 3)}${pad("ITEM", 22)}${pad("BATCH", 8)}${pad("EXP", 6)}${lpad("QTY", 4)}${lpad("RATE", 7)}${lpad("AMT", 8)}`, "bold");
+  L("-".repeat(58));
   let total = 0;
   c.billItems.forEach((it, i) => {
     const amt = it.qty * it.rate;
     total += amt;
-    const cols = `${pad(it.batch, 8)}${pad(it.exp, 6)}${lpad(String(it.qty), 4)}${lpad(it.rate.toFixed(2), 6)}${lpad(amt.toFixed(2), 8)}`;
+    const cols = `${pad(it.batch, 8)}${pad(it.exp, 6)}${lpad(String(it.qty), 4)}${lpad(it.rate.toFixed(2), 7)}${lpad(amt.toFixed(2), 8)}`;
     if (it.printed.length > 21) {
       L(`${pad(String(i + 1), 3)}${it.printed}`);
       L(`${pad("", 25)}${cols}`);
@@ -242,9 +242,9 @@ function drawBill(c, idx) {
       L(`${pad(String(i + 1), 3)}${pad(it.printed, 22)}${cols}`);
     }
   });
-  L("-".repeat(57));
-  L(`${pad("TOTAL (MRP incl. GST)", 43)}${lpad(total.toFixed(2), 14)}`, "bold");
-  L("-".repeat(57));
+  L("-".repeat(58));
+  L(`${pad("TOTAL (MRP incl. GST)", 44)}${lpad(total.toFixed(2), 14)}`, "bold");
+  L("-".repeat(58));
   L(isJA ? "Jan Aushadhi - quality generic medicines" : "Get well soon. Thank you!", "normal", "center");
   L("Goods once sold will not be taken back.", "normal", "center");
 
@@ -403,18 +403,20 @@ function drawRx(c, idx) {
   }
 
   let y = 530;
+  // Fit up to ~5 medicines above the advice line.
+  const step = Math.min(148, Math.floor(600 / Math.max(1, c.rxLines.length)));
   const sigX = [];
   c.rxLines.forEach((ln, i) => {
     const x0 = 120 + (rand() - 0.5) * 20;
     const slope = (rand() - 0.5) * 0.05 - 0.015;
-    const short = ln.text.replace(/^Tab\.\s*/, "T. ").replace(/^Cap\.\s*/, "Cap ");
+    const short = ln.text.replace(/^Tab\.\s*/, "T. ").replace(/^Cap\.\s*/, "Cap ").replace(/^Syp\.\s*/, "Syp ");
     const w = hw(`${i + 1}. ${short}`, x0, y, big, font, slope);
     const sx = Math.max(650, x0 + w + 40);
     sigX.push(sx);
     hw(ln.sig.replace(/\s*-\s*/g, " - "), sx, y + 6, 46, "Reenie Beanie", slope);
     const second = [ln.duration.replace("days", "d").replace("x 1 month", "x 1 mth"), ln.note].filter(Boolean).join("   ");
     if (second) hw(second, x0 + 60, y + 56, 40, "Reenie Beanie", slope * 0.6);
-    y += 148;
+    y += step;
   });
 
   hw("Adv:", 60, y + 20, big * 0.9, font);
