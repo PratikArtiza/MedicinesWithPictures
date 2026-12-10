@@ -35,6 +35,10 @@ The intended user is a **pharmacist at the counter**, or a family member at home
 
 **▶ Live demo (runs in your browser, no AI, synthetic data): <https://pratikartiza.github.io/MedicinesWithPictures/>**
 
+[![34-second walkthrough of the live demo: load sample case 1, catch the Augmentin shortfall (10 tablets billed for a 14-tablet course), switch the sheet to Hindi and back to English, see the cough syrup in ml, the Jan Aushadhi savings, and the downloaded PDF](docs/demo.gif)](https://pratikartiza.github.io/MedicinesWithPictures/)
+
+<sub>34-second walkthrough of the live demo, with synthetic data. Click it to open the demo.</sub>
+
 > ⚠️ **Prototype, not a medical device.** The sample data is synthetic, and the drug information is an unverified draft that a pharmacist needs to review. DoseVeda helps people follow their doctor's advice; it never replaces it.
 
 | 1 · Upload prescription + bill | 2 · Pharmacist check + sheet preview |
