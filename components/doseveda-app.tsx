@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Download, Info, LoaderCircle, Pill as PillIcon, Print
 import { useEffect, useMemo, useRef, useState } from "react";
 import { APP } from "@/config/app";
 import { mockReader } from "@/lib/ai-provider";
+import { itemLabel } from "@/lib/item-label";
 import { parseBillText } from "@/lib/bill-parser";
 import { prepareImage, runBrowserOcr } from "@/lib/client/image";
 import { downloadSheetPdf } from "@/lib/client/pdf";
@@ -61,7 +62,8 @@ export function DoseVedaApp() {
 
   const summary = useMemo(() => (items.length ? summarize(items) : null), [items]);
   const pending = items.filter((i) => i.needsConfirmation && !i.confirmed).length;
-  const sheetItems = items.filter((i) => i.drugId);
+  // Every medicine with a name is printed, including ones not in the registry.
+  const sheetItems = items.filter((i) => itemLabel(i).name);
 
   function reset() {
     setPhase("upload");
